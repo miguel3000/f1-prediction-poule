@@ -5,6 +5,7 @@ import { weekendSessions } from './weekendSchedule';
 import { sendRacePreviewEmail, RacePreviewData } from './emailService';
 import { predictionLockMinutes } from '../utils/predictionLock';
 import { unsubscribeUrlFor } from '../utils/unsubscribeLink';
+import { maskedError } from '../utils/maskAddresses';
 
 // The Thursday race weekend preview (decisions.md, "Race weekend preview"): one mail per race weekend
 // to every player who has not unsubscribed from announcements, with the schedule in Dutch time, which
@@ -165,7 +166,7 @@ export const sendRacePreviews = async (
     try {
       ok = await send(who, previewDataFor(weekend, who), unsubscribeUrlFor(who.id));
     } catch (error) {
-      console.error('Race weekend preview failed for', who.nickname, error);
+      console.error('Race weekend preview failed for', who.nickname, maskedError(error));
     }
     if (!ok) {
       failed.push(who.nickname);

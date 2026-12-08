@@ -2,6 +2,7 @@ import { query } from '../config/database';
 import { sendAutoFillNotice, PredictionPickForEmail } from '../services/emailService';
 import { findSourcePrediction } from '../services/autoFillService';
 import { getExcludedDriverIds, usesExcludedDriver } from '../services/driverExclusionService';
+import { maskedError } from '../utils/maskAddresses';
 
 /**
  * For users who haven't submitted a prediction for an upcoming race,
@@ -143,7 +144,7 @@ async function copyMissingPredictions() {
         try {
           await sendAutoFillNotice(user.email, user.nickname, race.race_name, copiedPicks, user.language);
         } catch (emailError) {
-          console.error(`[CRON] Error sending auto-fill notice to ${user.email}:`, emailError);
+          console.error(`[CRON] Error sending auto-fill notice to ${user.nickname}:`, maskedError(emailError));
         }
       }
 

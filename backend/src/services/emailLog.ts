@@ -43,7 +43,7 @@ const attempt = async (id: number, kind: LoggedEmailKind, recipient: string, pay
     await dispatch(kind, recipient, payload, late);
     await query(`UPDATE email_log SET status = 'sent', last_error = NULL, payload = payload - 'email', updated_at = NOW() WHERE id = $1`, [id]);
   } catch (error) {
-    console.error(`Email (${kind}, log #${id}) failed:`, error);
+    console.error(`Email (${kind}, log #${id}) failed:`, maskedError(error));
     await query(`UPDATE email_log SET status = 'failed', last_error = $2, updated_at = NOW() WHERE id = $1`, [id, maskedError(error)]);
   }
 };

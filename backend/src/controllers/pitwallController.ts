@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { query } from '../config/database';
 import { sendPitwallSubmitted } from '../services/emailService';
+import { maskedError } from '../utils/maskAddresses';
 
 const KINDS = ['idea', 'implementation', 'message'];
 const MAX_PENDING_PER_USER = 10;
@@ -104,7 +105,7 @@ export const createIdea = async (req: Request, res: Response) => {
           description,
         })
       )
-      .catch((mailError) => console.error('Pit Wall submission notice failed:', mailError));
+      .catch((mailError) => console.error('Pit Wall submission notice failed:', maskedError(mailError)));
   } catch (error) {
     console.error('Create pit wall idea error:', error);
     res.status(500).json({ error: 'Failed to save your idea' });

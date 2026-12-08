@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import dotenv from 'dotenv';
+import { maskErrorFields } from '../utils/maskAddresses';
 
 dotenv.config();
 
@@ -26,6 +27,8 @@ export const query = async (text: string, params?: any[]) => {
     }
     return res;
   } catch (error) {
+    // Postgres quotes the value it refused: "Key (email)=(...) already exists".
+    maskErrorFields(error);
     console.error('Database query error:', error);
     throw error;
   }

@@ -2,6 +2,7 @@ import { query } from '../config/database';
 import { sendMissedPredictionReminder } from '../services/emailService';
 import { findSourcePrediction } from '../services/autoFillService';
 import { getExcludedDriverIds, usesExcludedDriver } from '../services/driverExclusionService';
+import { maskedError } from '../utils/maskAddresses';
 
 /**
  * Runs ~1 hour before lights out. For any race/sprint in that window, emails
@@ -58,7 +59,7 @@ async function sendMissedPredictionReminders() {
           const willCopy = !!source && !usesExcludedDriver(source, isSprint ? 8 : 10, notRacing, !isSprint);
           await sendMissedPredictionReminder(user.email, user.nickname, race.race_name, isSprint, willCopy, user.language);
         } catch (emailError) {
-          console.error(`[CRON] Error sending missed-prediction reminder to ${user.email}:`, emailError);
+          console.error(`[CRON] Error sending missed-prediction reminder to ${user.nickname}:`, maskedError(emailError));
         }
       }
 

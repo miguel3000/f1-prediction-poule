@@ -311,9 +311,9 @@ export const sendPredictionConfirmation = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Prediction confirmation email sent to:', email, `[${lang}]`);
+    console.log('Prediction confirmation email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending prediction confirmation:', error);
+    console.error('Error sending prediction confirmation to', nickname, ':', maskedError(error));
   }
 };
 
@@ -428,9 +428,9 @@ export const sendProvisionalResults = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Provisional results email sent to:', email, `[${lang}]`);
+    console.log('Provisional results email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending provisional results email:', error);
+    console.error('Error sending provisional results email to', nickname, ':', maskedError(error));
   }
 };
 
@@ -492,9 +492,9 @@ export const sendFinalResults = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Final results email sent to:', email, `[${lang}]`);
+    console.log('Final results email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending final results email:', error);
+    console.error('Error sending final results email to', nickname, ':', maskedError(error));
   }
 };
 
@@ -533,9 +533,9 @@ export const sendRaceReminder = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Race reminder email sent to:', email, `[${lang}]`);
+    console.log('Race reminder email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending race reminder:', error);
+    console.error('Error sending race reminder to', nickname, ':', maskedError(error));
   }
 };
 
@@ -575,9 +575,9 @@ export const sendMissedPredictionReminder = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Missed-prediction reminder email sent to:', email, `[${lang}]`);
+    console.log('Missed-prediction reminder email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending missed-prediction reminder:', error);
+    console.error('Error sending missed-prediction reminder to', nickname, ':', maskedError(error));
   }
 };
 
@@ -618,10 +618,10 @@ export const sendPredictionResetNotice = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Prediction reset notice sent to:', email, `[${lang}]`);
+    console.log('Prediction reset notice sent to:', nickname, `[${lang}]`);
     return true;
   } catch (error) {
-    console.error('Error sending prediction reset notice:', error);
+    console.error('Error sending prediction reset notice to', nickname, ':', maskedError(error));
     return false;
   }
 };
@@ -651,9 +651,9 @@ export const sendPasswordReset = async (email: string, nickname: string, resetUr
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Password reset email sent to:', email, `[${lang}]`);
+    console.log('Password reset email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending password reset email:', error);
+    console.error('Error sending password reset email to', nickname, ':', maskedError(error));
   }
 };
 
@@ -701,9 +701,9 @@ export const sendAutoFillNotice = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Auto-fill notice email sent to:', email, `[${lang}]`);
+    console.log('Auto-fill notice email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending auto-fill notice:', error);
+    console.error('Error sending auto-fill notice to', nickname, ':', maskedError(error));
   }
 };
 
@@ -744,9 +744,9 @@ export const sendResultsAreInEmail = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Results-are-in email sent to:', email, `[${lang}]`);
+    console.log('Results-are-in email sent to:', nickname, `[${lang}]`);
   } catch (error) {
-    console.error('Error sending results-are-in email to', email, ':', error);
+    console.error('Error sending results-are-in email to', nickname, ':', maskedError(error));
   }
 };
 
@@ -826,10 +826,10 @@ export const sendPersonalRaceResults = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Personal race results email sent to:', email, `[${lang}]`);
+    console.log('Personal race results email sent to:', nickname, `[${lang}]`);
     return true;
   } catch (error) {
-    console.error('Error sending personal race results email to', email, ':', error);
+    console.error('Error sending personal race results email to', nickname, ':', maskedError(error));
     return false;
   }
 };
@@ -865,10 +865,10 @@ export const sendBroadcastEmail = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log('Broadcast email sent to:', email, `[${lang}]`);
+    console.log('Broadcast email sent to:', nickname, `[${lang}]`);
     return true;
   } catch (error) {
-    console.error('Error sending broadcast email to', email, ':', error);
+    console.error('Error sending broadcast email to', nickname, ':', maskedError(error));
     return false;
   }
 };
@@ -936,7 +936,7 @@ export const sendNewsletterEmail = async (
     console.log('Newsletter sent to:', nickname, `[${lang}]`);
     return true;
   } catch (error) {
-    console.error('Error sending newsletter to', nickname, ':', error);
+    console.error('Error sending newsletter to', nickname, ':', maskedError(error));
     return false;
   }
 };
@@ -1106,7 +1106,7 @@ export const sendRacePreviewEmail = async (
     console.log('Race weekend preview sent to:', nickname, `[${normalizeLang(language)}]`);
     return true;
   } catch (error) {
-    console.error('Error sending race weekend preview to', nickname, ':', error);
+    console.error('Error sending race weekend preview to', nickname, ':', maskedError(error));
     return false;
   }
 };
@@ -1253,7 +1253,7 @@ export const sendPitwallApproved = async (idea: {
     console.log('Pit Wall approval email sent');
     return true;
   } catch (error) {
-    console.error('Error sending Pit Wall approval email:', error);
+    console.error('Error sending Pit Wall approval email:', maskedError(error));
     return false;
   }
 };
@@ -1307,7 +1307,7 @@ export const sendPitwallSubmitted = async (idea: {
     console.log('Pit Wall submission notice sent');
     return true;
   } catch (error) {
-    console.error('Error sending Pit Wall submission notice:', error);
+    console.error('Error sending Pit Wall submission notice:', maskedError(error));
     return false;
   }
 };
@@ -1401,7 +1401,7 @@ export const sendFlagsDigest = async (to: string, flags: FlagForEmail[]): Promis
     console.log('Weekend flags email sent:', flags.length, 'flag(s)');
     return true;
   } catch (error) {
-    console.error('Error sending the weekend flags email:', error);
+    console.error('Error sending the weekend flags email:', maskedError(error));
     return false;
   }
 };
@@ -1425,7 +1425,7 @@ export const sendWatcherFailureNotice = async (to: string, lastError: string | n
     console.log('Weekend flags watcher failure notice sent');
     return true;
   } catch (error) {
-    console.error('Error sending the watcher failure notice:', error);
+    console.error('Error sending the watcher failure notice:', maskedError(error));
     return false;
   }
 };
@@ -1608,7 +1608,7 @@ export const sendResultsCheckAlert = async (d: ResultsCheckAlertDetails): Promis
     console.log('Results check alert sent:', d.raceName);
     return true;
   } catch (error) {
-    console.error('Error sending results check alert:', error);
+    console.error('Error sending results check alert:', maskedError(error));
     return false;
   }
 };
@@ -1670,7 +1670,7 @@ export const sendWelcomeEmail = async (
 
   // Throws on failure: the caller (services/emailLog.ts) records it and retries.
   await transporter.sendMail(mailOptions);
-  console.log('Welcome email sent to:', email, `[${lang}]`);
+  console.log('Welcome email sent to:', nickname, `[${lang}]`);
 };
 
 // Internal ops alert — e.g. results still unavailable from the API after the retry window
@@ -1699,7 +1699,7 @@ export const sendAdminAlert = async (subject: string, message: string): Promise<
     console.log('Admin alert sent:', subject);
     return true;
   } catch (error) {
-    console.error('Error sending admin alert:', error);
+    console.error('Error sending admin alert:', maskedError(error));
     return false;
   }
 };

@@ -473,6 +473,12 @@ There is deliberately no cron job and no Pitlane button.
   from the account when it is sent, the admin notices carry it only until delivered, and mail
   server errors have addresses masked (`services/emailLog.ts`). New logs, alerts and admin cards
   follow the same rule: nickname yes, address no.
+- In the container log a mail line names the player by nickname, and a mail error goes through
+  `maskedError()` (`utils/maskAddresses.ts`): the raw error quotes the refused address.
+  `services/__tests__/logPrivacy.test.ts` fails on a send function that logs an address; a new
+  send function needs a line in it. Errors that quote input are covered too: `query()` masks
+  addresses in database errors, and `middleware/errorHandler.ts` never logs an unreadable request
+  body (it can hold a password).
 - No account enumeration in login, reset or sign-up responses.
 - Nicknames are trimmed when someone signs up, as they are on a rename, so `Roelonso ` cannot exist next to `Roelonso`.
 - Group member lists, the Pitlane Groups card and the predictions list show nickname and avatar

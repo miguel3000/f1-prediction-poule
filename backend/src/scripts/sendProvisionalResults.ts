@@ -1,6 +1,7 @@
 import { query } from '../config/database';
 import { decideRace, applyDecision, notifyAdminOfDecision } from '../services/resultCheckService';
 import { calculateRacePoints } from '../controllers/leaderboardController';
+import { maskedError } from '../utils/maskAddresses';
 import {
   sendProvisionalResults,
   sendAdminAlert,
@@ -151,7 +152,7 @@ async function processProvisionalResults() {
             );
 
           } catch (emailError) {
-            console.error(`[CRON] Error sending email to ${prediction.email}:`, emailError);
+            console.error(`[CRON] Error sending email to ${prediction.nickname}:`, maskedError(emailError));
           }
         }
 

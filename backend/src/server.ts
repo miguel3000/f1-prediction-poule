@@ -26,6 +26,7 @@ import { startLiveTimingIngest } from './services/liveTimingService';
 import { startEmailRetries } from './services/emailLog';
 import { pickLang, renderIndex } from './utils/seoMeta';
 import { llmsRouter } from './routes/llms';
+import { errorHandler } from './middleware/errorHandler';
 
 dotenv.config();
 
@@ -174,12 +175,7 @@ app.get('*', (req, res) => {
 });
 
 // Error handling middleware
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Error:', err);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal server error'
-  });
-});
+app.use(errorHandler);
 
 // Start server
 app.listen(PORT, () => {

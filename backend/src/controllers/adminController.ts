@@ -9,6 +9,7 @@ import * as openF1Service from '../services/openF1Service';
 import { calculateRacePoints } from './leaderboardController';
 import { sendBroadcastEmail, sendPersonalRaceResults, sendPitwallApproved } from '../services/emailService';
 import { f1Cache } from '../utils/cache';
+import { maskedError } from '../utils/maskAddresses';
 import { activeSeason, seasonFromQuery } from '../services/season';
 import { seasonPointsCte, getSeasonTotals } from '../services/seasonPoints';
 
@@ -165,7 +166,7 @@ export const decidePitwallIdea = async (req: Request, res: Response) => {
           adminNote: idea.admin_note,
         });
       } catch (mailError) {
-        console.error('Pit Wall approval email failed:', mailError);
+        console.error('Pit Wall approval email failed:', maskedError(mailError));
       }
     }
 
@@ -867,7 +868,7 @@ export const setUserPassword = async (req: Request, res: Response) => {
     // Update user with password
     await query('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, userId]);
 
-    console.log(`[ADMIN] Password set for user ${user.nickname} (${user.email})`);
+    console.log(`[ADMIN] Password set for user ${user.nickname}`);
 
     res.json({
       message: `Password set for ${user.nickname}`,

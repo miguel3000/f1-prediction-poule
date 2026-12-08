@@ -3,6 +3,7 @@ import { decideRace, applyDecision, notifyAdminOfDecision, RaceRef } from './res
 import { isAwaitingFinal } from './raceStatus';
 import { calculateRacePoints } from '../controllers/leaderboardController';
 import { sendFinalResults, sendResultsAreInEmail, UserPredictionResult } from './emailService';
+import { maskedError } from '../utils/maskAddresses';
 
 // The final run for one race: fresh results from the sources (post-race penalties and
 // disqualifications show up here), points recalculated, every predictor told how it ended up, and
@@ -146,7 +147,7 @@ export const finalizeRace = async (race: RaceRef, deps: Partial<FinalDeps> = {})
         pred.language
       );
     } catch (emailError) {
-      console.error(`[FINAL] Error sending final results email to ${pred.email}:`, emailError);
+      console.error(`[FINAL] Error sending final results email to ${pred.nickname}:`, maskedError(emailError));
     }
   }
 
@@ -157,7 +158,7 @@ export const finalizeRace = async (race: RaceRef, deps: Partial<FinalDeps> = {})
     try {
       await sendResultsAreInEmail(user.email, user.nickname, race.race_name, user.language);
     } catch (emailError) {
-      console.error(`[FINAL] Error sending results-are-in email to ${user.email}:`, emailError);
+      console.error(`[FINAL] Error sending results-are-in email to ${user.nickname}:`, maskedError(emailError));
     }
   }
 
