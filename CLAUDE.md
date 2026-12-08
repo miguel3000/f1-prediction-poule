@@ -147,7 +147,7 @@ npm run predictions:remind-missed # Email users who haven't predicted, 1h before
 ### Prediction System
 - Users drag-and-drop drivers to predict finish order
 - Predictions lock when the race/sprint starts
-- If user forgets to predict, their last prediction is automatically copied
+- If user forgets to predict, their last prediction of the same season is automatically copied
 - Two-stage results: provisional (immediate) then final (24h later for penalties)
 
 ### Authentication

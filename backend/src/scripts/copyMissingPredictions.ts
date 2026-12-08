@@ -64,7 +64,7 @@ async function copyMissingPredictions() {
       const notRacing = await getExcludedDriverIds(race.season, race.round);
 
       for (const user of usersWithoutPrediction.rows) {
-        const pred = await findSourcePrediction(user.id, isSprint, race.race_date);
+        const pred = await findSourcePrediction(user.id, isSprint, race);
 
         if (!pred) {
           continue;

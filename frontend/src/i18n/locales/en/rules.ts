@@ -33,7 +33,7 @@ export const rules = {
   'rules.deadlines.2': 'You can modify your predictions as many times as you want before the deadline',
   'rules.deadlines.3': 'Once the deadline passes, predictions are **locked** and cannot be changed',
   'rules.deadlines.4': 'You\'ll receive an email confirmation every time you submit or update predictions',
-  'rules.deadlines.5': 'Forgot to predict? Your most recent prediction is copied in automatically when the race locks (for a sprint, your latest main-race or sprint pick counts), and we email you what was entered',
+  'rules.deadlines.5': 'Forgot to predict? Your most recent prediction of this season is copied in automatically when the race locks (for a sprint, your latest main-race or sprint pick counts), and we email you what was entered. Nothing is carried over from last season',
   'rules.example.title': 'Example',
   'rules.example.predicted': 'Let\'s say you predicted:',
   'rules.example.more': '... (and 7 more drivers)',

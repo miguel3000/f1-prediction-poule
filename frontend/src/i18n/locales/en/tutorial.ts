@@ -32,7 +32,7 @@ export const tutorial = {
   'tutorial.s4.t3': 'Predictions lock',
   'tutorial.s4.t3v': '1 minute before the start',
   'tutorial.s4.forgot':
-    'Forgot to predict? Your most recent prediction, including its first-retirement pick, is copied in when the race locks, and we email you what was entered. For a sprint, your latest main-race or sprint prediction counts.',
+    'Forgot to predict? Your most recent prediction of this season, including its first-retirement pick, is copied in when the race locks, and we email you what was entered. For a sprint, your latest main-race or sprint prediction counts. Nothing is carried over from last season.',
 
   'tutorial.s5.title': 'Sprint weekends',
   'tutorial.s5.text':
@@ -106,7 +106,7 @@ export const tutorial = {
     'Yes, as often as you like until it locks 1 minute before the race starts. You get a confirmation email every time. After the lock nothing can be changed, for anyone.',
   'tutorial.faq.q3': 'I forgot to predict. What happens?',
   'tutorial.faq.a3':
-    'You get a reminder email 1 hour before the start. If the race locks and you still have no prediction, your most recent one is copied in, first-retirement pick included, and we email you what was entered. A new player with no earlier prediction simply scores nothing for that race.',
+    'You get a reminder email 1 hour before the start. If the race locks and you still have no prediction, your most recent one of this season is copied in, first-retirement pick included, and we email you what was entered. With no earlier prediction this season, for example at the first race or when you are new, you score nothing for that race.',
   'tutorial.faq.q4': 'Which driver counts as the first retirement?',
   'tutorial.faq.a4':
     'Of the drivers who did not finish, the one who completed the fewest laps (classified last among the retirements) counts as first out. If nobody retires, nobody earns the bonus. A driver who finishes a lap down, or is disqualified after finishing, is not a retirement. Neither is a driver who did not start (DNS).',

@@ -113,8 +113,10 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   gets the bonus. The Rules page ("DNF and DNS: what they mean") and the FAQ say so in both
   languages: change them together with `resultStatus.ts`.
 - Predictions lock `PREDICTION_LOCK_MINUTES` before the start (default 1). A missed-prediction
-  reminder goes out about 1 hour before; if a player still has nothing, their last prediction is
-  copied in and they are told exactly what was copied. The copy also takes their last first-retirement pick.
+  reminder goes out about 1 hour before; if a player still has nothing, their last prediction of the
+  same season is copied in and they are told exactly what was copied. The copy also takes their last
+  first-retirement pick. Nothing crosses seasons (driver rows are per season, so an old pick can never
+  score): at the first race there is nothing to copy, and the reminder says so instead of promising it.
 - Results are **provisional** first (points calculated and emailed after the race), **final**
   24 hours later (penalties). The final run never changes stored results on unconfirmed data.
   A race stays `provisional` until its final run has processed it (`services/raceStatus.ts`); a
@@ -636,9 +638,6 @@ Why: <two or three lines, sources named>
 
 - Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails, season recap) have not been
   read by a native speaker.
-- Before the 2027 calendar is loaded: the auto-fill job (`services/autoFillService.ts`) has no season
-  filter, so a player who forgets round 1 would get their last 2026 prediction copied in, with 2026
-  drivers, and likely score nothing.
 - `f1.miguelm.nl` redirects to `pouleposition.nl`; the user removes the DNS record and the tunnel
   entry when its traffic is gone.
 - Sign-up emails to `moeders` and `SpaceAnanas` before 12 Oct were not logged; later ones are.
@@ -707,3 +706,4 @@ Why: <two or three lines, sources named>
 | 2026-11-24 | Every mail gets a plain-text part, and announcement mails get `List-Unsubscribe` one-click headers (the unsubscribe endpoint accepts POST) | Players reported the mails land in spam folders; an HTML-only mail without those headers is one of the things spam filters mark down (not confirmed as the cause; authentication already passed) |
 | 2026-11-24 | Public pages carry their real text in the HTML for bots that do not run JavaScript, with structured data per page in its own language, plus `/llms.txt` and `/llms-full.txt`; all of it comes from the pages' own locale strings | AI crawlers only saw an empty page (the app is client-rendered), so the rules and tutorial were invisible to them; the owner asked for better SEO and a clear, simple structure for AI bots |
 | 2026-12-07 | The finished season is frozen once; podium, awards and standings on the homepage for logged-in players, a personal recap page with a share image, and one short recap mail | The site was empty after the last race; live totals would have changed with next season's sign-ups |
+| 2026-12-08 | A copied prediction never crosses seasons | Round 1 of 2027 would have copied 2026 drivers, who can never score |

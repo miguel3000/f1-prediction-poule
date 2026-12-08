@@ -76,7 +76,7 @@ const run = async () => {
   await sendRaceReminder(to, 'Gaston', 'Singapore Grand Prix', new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), lang);
   console.log('4/11 sent: race reminder');
 
-  await sendMissedPredictionReminder(to, 'Gaston', 'Singapore Grand Prix', false, lang);
+  await sendMissedPredictionReminder(to, 'Gaston', 'Singapore Grand Prix', false, true, lang);
   console.log('5/11 sent: missed-prediction reminder');
 
   await sendAutoFillNotice(to, 'Gaston', 'Singapore Grand Prix', [

@@ -34,7 +34,7 @@ export const tutorial: Record<keyof typeof en_tutorial, string> = {
   'tutorial.s4.t3': 'Voorspellingen sluiten',
   'tutorial.s4.t3v': '1 minuut voor de start',
   'tutorial.s4.forgot':
-    'Vergeten te voorspellen? Je meest recente voorspelling, inclusief de keuze voor de eerste uitvaller, wordt overgenomen zodra de race sluit, en we mailen je wat er is ingevuld. Voor een sprint telt je laatste hoofdrace- of sprintvoorspelling.',
+    'Vergeten te voorspellen? Je meest recente voorspelling van dit seizoen, inclusief de keuze voor de eerste uitvaller, wordt overgenomen zodra de race sluit, en we mailen je wat er is ingevuld. Voor een sprint telt je laatste hoofdrace- of sprintvoorspelling. Van vorig seizoen gaat niets mee.',
 
   'tutorial.s5.title': 'Sprintweekenden',
   'tutorial.s5.text':
@@ -108,7 +108,7 @@ export const tutorial: Record<keyof typeof en_tutorial, string> = {
     'Ja, zo vaak als je wilt tot hij sluit, 1 minuut voor de start van de race. Je krijgt elke keer een bevestigingsmail. Na het sluiten kan niets meer worden aangepast, voor niemand.',
   'tutorial.faq.q3': 'Ik ben vergeten te voorspellen. Wat gebeurt er?',
   'tutorial.faq.a3':
-    'Je krijgt een herinneringsmail 1 uur voor de start. Als de race sluit en je nog geen voorspelling hebt, wordt je meest recente voorspelling overgenomen, inclusief de keuze voor de eerste uitvaller, en we mailen je wat er is ingevuld. Een nieuwe speler zonder eerdere voorspelling scoort voor die race niets.',
+    'Je krijgt een herinneringsmail 1 uur voor de start. Als de race sluit en je nog geen voorspelling hebt, wordt je meest recente voorspelling van dit seizoen overgenomen, inclusief de keuze voor de eerste uitvaller, en we mailen je wat er is ingevuld. Zonder eerdere voorspelling in dit seizoen, bijvoorbeeld bij de eerste race of als je nieuw bent, scoor je voor die race niets.',
   'tutorial.faq.q4': 'Welke coureur telt als eerste uitvaller?',
   'tutorial.faq.a4':
     'Van de coureurs die niet finishen telt degene met de minste afgelegde ronden (als laatste geklasseerd onder de uitvallers) als eerste uit. Valt niemand uit, dan krijgt niemand de bonus. Een coureur die een ronde achter finisht, of na de finish wordt gediskwalificeerd, is geen uitvaller. Een coureur die niet is gestart (DNS) ook niet.',

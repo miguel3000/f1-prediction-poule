@@ -1,10 +1,13 @@
 import { query } from '../config/database';
 import { sendMissedPredictionReminder } from '../services/emailService';
+import { findSourcePrediction } from '../services/autoFillService';
+import { getExcludedDriverIds, usesExcludedDriver } from '../services/driverExclusionService';
 
 /**
  * Runs ~1 hour before lights out. For any race/sprint in that window, emails
  * every user who hasn't submitted a prediction yet — last chance before the
- * race locks and copyMissingPredictions.ts fills in their last pick instead.
+ * race locks and copyMissingPredictions.ts fills in their last pick of this
+ * season instead, or nothing when there is none to copy. The mail says which.
  */
 async function sendMissedPredictionReminders() {
   try {
@@ -46,9 +49,14 @@ async function sendMissedPredictionReminders() {
 
       console.log(`[CRON] ${usersWithoutPrediction.rows.length} user(s) still need to predict for ${race.race_name}`);
 
+      const notRacing = await getExcludedDriverIds(race.season, race.round);
+
       for (const user of usersWithoutPrediction.rows) {
         try {
-          await sendMissedPredictionReminder(user.email, user.nickname, race.race_name, isSprint, user.language);
+          // The same question the copy job asks at the lock
+          const source = await findSourcePrediction(user.id, isSprint, race);
+          const willCopy = !!source && !usesExcludedDriver(source, isSprint ? 8 : 10, notRacing, !isSprint);
+          await sendMissedPredictionReminder(user.email, user.nickname, race.race_name, isSprint, willCopy, user.language);
         } catch (emailError) {
           console.error(`[CRON] Error sending missed-prediction reminder to ${user.email}:`, emailError);
         }

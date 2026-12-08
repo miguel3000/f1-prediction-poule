@@ -35,7 +35,7 @@ export const rules: Record<keyof typeof en_rules, string> = {
   'rules.deadlines.2': 'Je kunt je voorspelling zo vaak aanpassen als je wilt vóór de deadline',
   'rules.deadlines.3': 'Zodra de deadline voorbij is, zijn voorspellingen **vergrendeld** en kunnen ze niet meer worden aangepast',
   'rules.deadlines.4': 'Je ontvangt elke keer dat je een voorspelling verstuurt of aanpast een bevestigingsmail',
-  'rules.deadlines.5': 'Vergeten te voorspellen? Je meest recente voorspelling wordt automatisch overgenomen zodra de race sluit (voor een sprint telt je laatste hoofdrace- of sprintvoorspelling), en we mailen je wat er is ingevuld',
+  'rules.deadlines.5': 'Vergeten te voorspellen? Je meest recente voorspelling van dit seizoen wordt automatisch overgenomen zodra de race sluit (voor een sprint telt je laatste hoofdrace- of sprintvoorspelling), en we mailen je wat er is ingevuld. Van vorig seizoen gaat niets mee',
   'rules.example.title': 'Voorbeeld',
   'rules.example.predicted': 'Stel dat je dit voorspelde:',
   'rules.example.more': '... (en nog 7 coureurs)',

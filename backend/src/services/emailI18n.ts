@@ -59,6 +59,8 @@ const en = {
   'missed.bodySprint': "You haven't submitted a sprint prediction yet for {race}, and it locks in about 1 hour.",
   'missed.fallback':
     "If you don't submit in time, your last prediction will be copied in automatically — so get your own picks in while you still can!",
+  'missed.nothingToCopy':
+    'There is no earlier prediction we can copy in for this race, so without your own picks you score nothing. Get them in while you still can!',
 
   'predReset.subject': 'Please predict again - {race}',
   'predReset.banner': 'Prediction Reset',
@@ -158,7 +160,7 @@ const en = {
   'welcome.scoring.dnf': 'Bonus: every main-race prediction includes a pick for which driver will retire first, and it earns +25 points if you are right. You need to make this pick to submit.',
   'welcome.scoring.sprint': 'On sprint weekends there is a separate sprint prediction for the top 8, worth 8 points for P1 down to 1.',
   'welcome.forgot':
-    "Forgot to predict? We copy in your most recent prediction when the race locks and tell you what was entered. You also get a reminder 1 hour before lights out if you haven't predicted yet.",
+    "Forgot to predict? We copy in your most recent prediction of this season when the race locks and tell you what was entered. You also get a reminder 1 hour before lights out if you haven't predicted yet.",
   'welcome.profile': 'You can change your nickname, email and language any time on your profile page.',
   'welcome.cta': 'Make Your First Prediction',
   'welcome.tutorial': 'New to the game? A quick tutorial with examples:',
@@ -229,6 +231,8 @@ const nl: Record<EmailKey, string> = {
   'missed.bodySprint': 'Je hebt nog geen sprintvoorspelling gedaan voor {race}, en die sluit over ongeveer 1 uur.',
   'missed.fallback':
     'Als je niet op tijd voorspelt, wordt je laatste voorspelling automatisch overgenomen — dus zet nu je eigen keuzes in!',
+  'missed.nothingToCopy':
+    'Er is geen eerdere voorspelling die we voor deze race kunnen overnemen, dus zonder je eigen keuzes scoor je niets. Zet ze nu nog in!',
 
   'predReset.subject': 'Voorspel opnieuw - {race}',
   'predReset.banner': 'Voorspelling gereset',
@@ -328,7 +332,7 @@ const nl: Record<EmailKey, string> = {
   'welcome.scoring.dnf': 'Bonus: bij elke voorspelling voor de hoofdrace kies je welke coureur als eerste uitvalt, goed voor +25 punten als je gelijk hebt. Deze keuze is nodig om in te dienen.',
   'welcome.scoring.sprint': 'In sprintweekenden is er een aparte sprintvoorspelling voor de top 8, goed voor 8 punten voor P1 tot 1.',
   'welcome.forgot':
-    'Vergeten te voorspellen? Wij nemen je meest recente voorspelling over zodra de race sluit en laten je weten wat er is ingevuld. Je krijgt ook een herinnering 1 uur voor de start als je nog niet hebt voorspeld.',
+    'Vergeten te voorspellen? Wij nemen je meest recente voorspelling van dit seizoen over zodra de race sluit en laten je weten wat er is ingevuld. Je krijgt ook een herinnering 1 uur voor de start als je nog niet hebt voorspeld.',
   'welcome.profile': 'Je kunt je bijnaam, e-mailadres en taal op elk moment wijzigen op je profielpagina.',
   'welcome.cta': 'Doe je eerste voorspelling',
   'welcome.tutorial': 'Nieuw in het spel? Een korte handleiding met voorbeelden:',

@@ -540,13 +540,14 @@ export const sendRaceReminder = async (
 };
 
 // Sent 1 hour before lights out to anyone who hasn't submitted a prediction
-// yet for the upcoming race/sprint — last chance before it auto-locks and
-// their previous prediction gets copied in instead.
+// yet for the upcoming race/sprint — last chance before it auto-locks. willCopy
+// says whether an earlier prediction of this season will be copied in then.
 export const sendMissedPredictionReminder = async (
   email: string,
   nickname: string,
   raceName: string,
   isSprint: boolean,
+  willCopy: boolean,
   language?: string | null
 ) => {
   const lang = normalizeLang(language);
@@ -563,7 +564,7 @@ export const sendMissedPredictionReminder = async (
         ${et(lang, isSprint ? 'missed.bodySprint' : 'missed.bodyRace', { race: bold(raceName) })}
       </p>
       <p>
-        ${et(lang, 'missed.fallback')}
+        ${et(lang, willCopy ? 'missed.fallback' : 'missed.nothingToCopy')}
       </p>
       ${emailBanner(et(lang, 'common.submitPrediction'), { url: process.env.FRONTEND_URL!, bg: BRAND_NAVY, color: '#ffffff' })}
       <p style="color: #666; font-size: 12px; margin-top: 30px;">
