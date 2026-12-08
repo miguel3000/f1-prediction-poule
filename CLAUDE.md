@@ -127,6 +127,7 @@ npm run predictions:remind-missed # Email users who haven't predicted, 1h before
 │   │   ├── App.tsx                  # Routes and layout
 │   │   └── main.tsx                 # Entry point
 │   └── tailwind.config.js
+├── skills/                          # project skills for repeatable jobs (one folder each, SKILL.md); .claude/skills links here
 ├── tools/circuit-maps/              # builds backend/src/data/circuits.ts and frontend/public/circuits/*.png (see decisions.md "Circuit data")
 ├── frontend/vite.seo.ts             # build step: writes dist/seo-content.json from frontend/src/seo/outline.ts (text of the public pages for bots without JavaScript; see decisions.md section 5)
 ├── tools/email-images/              # builds frontend/public/email-checkers.png (the flag strip in the race weekend preview)
