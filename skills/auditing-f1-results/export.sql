@@ -2,9 +2,12 @@
 -- Players appear as id and nickname: no email address leaves the database.
 SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;
 SELECT json_build_object(
+  'season', :season,
   'races', (SELECT json_agg(r) FROM (
     SELECT id, round, race_name, race_type, status FROM races WHERE season = :season ORDER BY race_date) r),
-  'drivers', (SELECT json_agg(d) FROM (SELECT id, name_acronym AS code FROM drivers) d),
+  -- the car number and season are how F1DB rows find their driver
+  'drivers', (SELECT json_agg(d) FROM (
+    SELECT id, name_acronym AS code, driver_number AS number, season FROM drivers) d),
   'race_results', (SELECT json_agg(x) FROM (
     SELECT rr.race_id, rr.position, rr.driver_id, rr.status
     FROM race_results rr JOIN races r ON r.id = rr.race_id WHERE r.season = :season) x),

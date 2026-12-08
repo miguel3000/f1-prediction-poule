@@ -35,4 +35,27 @@ for kind in results sprint; do
   done
 done
 
+# F1DB, a second opinion (https://github.com/f1db/f1db, CC BY 4.0): about 4.5 MB per run.
+# releases/latest leaves out pre-releases. Without F1DB the Jolpi check still runs and says so.
+rm -f "$data/f1db-csv.tgz" "$data/f1db.tag"
+if release=$(curl -fsS -m 30 -A "results-audit/1.0" https://api.github.com/repos/f1db/f1db/releases/latest |
+  python3 -I -c '
+import json, sys
+release = json.load(sys.stdin)
+asset = next(a for a in release["assets"] if a["name"] == "f1db-csv.tgz")
+url = asset["browser_download_url"]
+assert url.startswith("https://github.com/f1db/f1db/releases/download/"), url
+print(release["tag_name"], url, asset["digest"].removeprefix("sha256:"))'); then
+  read -r tag url sha <<<"$release"
+  if curl -fsSL -m 120 -A "results-audit/1.0" -o "$data/f1db-csv.tgz" "$url" &&
+    [[ "$(shasum -a 256 "$data/f1db-csv.tgz" | cut -d' ' -f1)" == "$sha" ]]; then
+    echo "$tag" > "$data/f1db.tag"
+  else
+    rm -f "$data/f1db-csv.tgz"
+    echo "F1DB download failed or its checksum is wrong. Continuing without it." >&2
+  fi
+else
+  echo "F1DB could not be reached. Continuing without it." >&2
+fi
+
 python3 -I "$here/audit.py" "$data"
