@@ -221,6 +221,7 @@ Automated via crontab in Docker:
 - **Starting grid**: every 5 min; every 15th minute it reads formula1.com's starting-grid page for a start 75 min to 30 h away, and OpenF1 as a fallback within 3 h of the start (the live feed fills it in the last hour)
 - **Race weekend preview**: hourly on Thursdays 08:00-20:00 UTC; mails each player who has not had it yet the schedule (Dutch time), their missing predictions and the circuit, for the main race starting within 4 days; does nothing while the Pitlane switch is off
 - **Weekend flags**: every 10 min; works from 6 days before a main race until 7 days after it, Check now in the Pitlane at any time (reads the FIA decision documents, emails the owner what probably changes predictions)
+- **Database backup** (on the Pi itself, not in Docker): 03:30 Dutch time, systemd user timer `f1-backup`; see `scripts/systemd/f1-backup.timer` and `decisions.md` "Privacy"
 
 ## Common Tasks
 

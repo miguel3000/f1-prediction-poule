@@ -485,6 +485,11 @@ There is deliberately no cron job and no Pitlane button.
   only, never an email address; a group's invite code is visible to its owner and nobody else.
 - The privacy page already promises deletion of an account and its data; account deletion must
   keep doing that.
+- Nightly database copies stay on the Pi in `~/db-backups`, readable by the owner's user only; the
+  newest 30 are kept (`scripts/backup-db.sh`, `scripts/systemd/f1-backup.timer`). They hold email
+  addresses and password hashes, and a deleted account until its copies age out (the privacy page
+  promises deletion from the active database). Never put one in the repository or send one off the Pi
+  without the owner's yes.
 
 ---
 
@@ -666,6 +671,9 @@ Why: <two or three lines, sources named>
 - Group play: a group-only player who loses their last group (leaves, is removed, or the group is
   deleted) is in no poule until they switch the main poule back on in the Profile; the server does
   not do that for them, and `PUT /api/auth/plays-in-main` still accepts "off" for a player with no group.
+- Database backups are on the same disk as the database: they cover a mistake or a bad deploy, not a
+  dead disk or a lost Pi. Avatar files (`backend/uploads`) are not in them. A failed backup shows in
+  the repair skill's health check; nothing mails the owner about it.
 
 ---
 
@@ -715,3 +723,4 @@ Why: <two or three lines, sources named>
 | 2026-12-08 | A copied prediction never crosses seasons | Round 1 of 2027 would have copied 2026 drivers, who can never score |
 | 2026-12-08 | The results audit compares stored results with F1DB as well as Jolpi, from F1DB's own releases; nothing is fetched from tracinginsights.com by a script | The owner asked to use TracingInsights; its statistics are built on F1DB (CC BY 4.0) and its terms forbid automated access. With two outside sources a difference shows who is wrong |
 | 2026-12-08 | Repairs from away: Claude Code on the Pi steered from the owner's phone (Remote Control), with `skills/emergency-repair` as the procedure; no Tailscale or other second way in | The owner wants to be able to fix the live site while on holiday; the Pi's address only works at home. The owner chose to skip Tailscale, so if Claude on the Pi stops answering nothing can be done from outside |
+| 2026-12-08 | The database is backed up every night at 03:30 on the Pi; the newest 30 copies are kept | The only backup was one made by hand in October; the owner asked for a nightly one |

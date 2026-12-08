@@ -19,6 +19,8 @@ echo "== Pi"
 uptime
 df -h / | awk 'NR==2 {print "disk used " $5 ", free " $4}'
 free -h | awk 'NR==2 {print "memory available " $7}'
+echo "== Backup"
+if [ -f "$HOME/.local/bin/f1-backup-db.sh" ]; then bash "$HOME/.local/bin/f1-backup-db.sh" status; else echo "no backup job installed"; fi
 echo "== Code"
 git log -5 --format='%h %cr: %s'
 git status --short | head -8

@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the Poule Position database
+
+[Service]
+Type=oneshot
+# An installed copy, not the checkout: rolling back a deploy must not take the backup with it.
+ExecStart=/bin/bash %h/.local/bin/f1-backup-db.sh

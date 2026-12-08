@@ -25,16 +25,47 @@ bash skills/emergency-repair/check.sh
 | 200 on the Pi, not public | `systemctl status cloudflared`. Restarting it can interrupt other sites on the Pi: ask first |
 | Disk nearly full | Say what uses it. Delete nothing without a yes |
 | Behind GitHub | Pushed but never deployed: ask before deploying |
+| Data missing or wrong, site fine | Compare with a copy before anything else ("Data lost or wrong") |
+| Backup missing or older than 26 hours | `systemctl --user status f1-backup.service` for the reason, `systemctl --user start f1-backup.service` to make one now |
 
 Restarting this app's two containers needs no extra yes: the owner asked for a repair.
 
 ## Ask first, in one line
 Deploying new code, rolling back, committing or pushing, anything that changes data, any mail to players, the tunnel or DNS, anything belonging to another project on this Pi.
 
-Back up before touching data:
+Back up before touching data (it checks that the copy is whole):
 
 ```bash
-mkdir -p ~/db-backups && docker exec f1-postgres pg_dump -U f1user f1_predictions | gzip > ~/db-backups/f1-$(date +%F-%H%M).sql.gz
+bash ~/.local/bin/f1-backup-db.sh
+```
+
+## Data lost or wrong
+`~/db-backups/nightly-<date>-<time>.sql.gz` is written every night at 03:30 Dutch time; the newest 30 are kept.
+
+### A few rows (one player, one race): do not restore everything
+Load a copy beside the live database and compare. This changes nothing live.
+
+```bash
+docker run -d --rm --name f1-look --network none -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=f1user -e POSTGRES_DB=f1_predictions --tmpfs /var/lib/postgresql/data postgres:15-alpine && timeout 60 sh -c 'until docker exec f1-look pg_isready -q -h 127.0.0.1 -U f1user; do sleep 1; done' && gunzip -c ~/db-backups/<file> | docker exec -i f1-look psql -U f1user -d f1_predictions -v ON_ERROR_STOP=1 -q > /dev/null && echo loaded
+```
+
+Ask both the same question: `docker exec f1-look psql -U f1user -d f1_predictions -c "..."`, then the same with `f1-postgres`. Check the copy really holds what is missing. Then write a statement that adds back only those rows, show it, and run it after a yes. Finish with `docker stop f1-look`.
+
+### Everything: restore the whole database
+Only after a yes. Name the copy and say what it costs: picks, sign-ups, results and points entered since it are gone, and the record of mails sent goes back too, so players can get a mail a second time.
+
+One line on purpose: it saves the current database first (`f1-before-restore-...`) and goes no further if that or the chosen file fails.
+
+```bash
+set -o pipefail; f=~/db-backups/<file> && gzip -t "$f" && docker compose stop app && docker exec f1-postgres pg_dump -U f1user f1_predictions | gzip > ~/db-backups/f1-before-restore-$(date +%F-%H%M%S).sql.gz && docker exec f1-postgres dropdb -U f1user --force f1_predictions && docker exec f1-postgres createdb -U f1user f1_predictions && gunzip -c "$f" | docker exec -i f1-postgres psql -U f1user -d f1_predictions -v ON_ERROR_STOP=1 -q > /dev/null && docker compose start app
+```
+
+If it stops part way:
+- Error from `gzip` or `pg_dump`: the live database was not touched. Run `docker compose start app`. The `f1-before-restore-` file from that run is not whole: never restore it.
+- Error later: load a whole copy into place, where `<file>` is the first `f1-before-restore-` file (back to where you were) or the nightly one (try again):
+
+```bash
+set -o pipefail; f=~/db-backups/<file> && gzip -t "$f" && docker exec f1-postgres dropdb -U f1user --force --if-exists f1_predictions && docker exec f1-postgres createdb -U f1user f1_predictions && gunzip -c "$f" | docker exec -i f1-postgres psql -U f1user -d f1_predictions -v ON_ERROR_STOP=1 -q > /dev/null && docker compose start app
 ```
 
 ## Roll back

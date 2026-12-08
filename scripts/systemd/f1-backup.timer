@@ -1,0 +1,15 @@
+# Install on the Pi, from the checkout (repeat the first line after changing the script):
+#   install -D -m 700 scripts/backup-db.sh ~/.local/bin/f1-backup-db.sh
+#   cp scripts/systemd/f1-backup.service scripts/systemd/f1-backup.timer ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now f1-backup.timer
+
+[Unit]
+Description=Nightly backup of the Poule Position database
+
+[Timer]
+OnCalendar=*-*-* 03:30
+# Runs at the next start if the Pi was off at 03:30.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
