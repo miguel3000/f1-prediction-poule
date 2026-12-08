@@ -1,5 +1,6 @@
 import { createMailTransporter, unsubscribeOptions } from './mailTransport';
 import dotenv from 'dotenv';
+import { maskedError } from '../utils/maskAddresses';
 import { NewsletterContent } from '../newsletters/types';
 import { EmailLang, normalizeLang, et } from './emailI18n';
 import { CIRCUITS } from '../data/circuits';
@@ -1105,6 +1106,109 @@ export const sendRacePreviewEmail = async (
     return true;
   } catch (error) {
     console.error('Error sending race weekend preview to', nickname, ':', error);
+    return false;
+  }
+};
+
+// ---- End of season recap ----------------------------------------------------------------------
+// The short version of a player's season with one button to the full recap page. No numbers in the
+// subject. Not spoiler-wrapped: it sums up a season, not a race someone may still want to watch.
+export interface SeasonRecapMailData {
+  season: number;
+  rank: number | null; // null: plays only in groups, so no main-poule position
+  players: number;
+  points: number;
+  exact: number;
+  winners: number;
+}
+
+export const renderSeasonRecap = (
+  data: SeasonRecapMailData,
+  nickname: string,
+  language?: string | null,
+  unsubscribeUrl?: string
+) => {
+  const lang = normalizeLang(language);
+  const say = (key: Parameters<typeof et>[1], vars?: Record<string, string>) => escapeHtml(et(lang, key, vars));
+  const season = String(data.season);
+
+  const place =
+    data.rank === null
+      ? ''
+      : `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 4px;">
+      <tr>
+        <td bgcolor="${BRAND_NAVY}" style="background-color: ${BRAND_NAVY}; padding: 22px; font-family: Arial, sans-serif;">
+          <div style="color: ${BRAND_YELLOW}; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;">${say('seasonRecap.finished')}</div>
+          <div class="op-white-text" style="color: #ffffff !important; font-size: 72px; line-height: 1; font-weight: 900; padding: 6px 0 8px;">P${data.rank}</div>
+          <div class="op-white-text" style="color: #ffffff !important; font-size: 17px;">${say('seasonRecap.of', { players: String(data.players) })}</div>
+        </td>
+      </tr>
+    </table>`;
+
+  // A yellow number box with its name beside it, the same rows as the standings on the site
+  const rows = (
+    [
+      [data.points, 'seasonRecap.points'],
+      [data.exact, 'seasonRecap.exact'],
+      [data.winners, 'seasonRecap.winners'],
+    ] as const
+  )
+    .map(
+      ([value, key]) => `
+      <tr>
+        <td width="84" align="center" ${yellowCell('padding: 12px 6px; color: #000000; font-size: 22px; font-weight: 900; font-family: Arial, sans-serif;')}>${value}</td>
+        <td bgcolor="${BRAND_BLUE}" class="op-blue-bg" style="background-color: ${BRAND_BLUE}; padding: 12px 14px; font-family: Arial, sans-serif;">
+          <span class="op-white-text" style="color: #ffffff !important; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;">${say(key)}</span>
+        </td>
+      </tr>
+      <tr><td height="4" colspan="2" style="line-height: 4px; font-size: 4px;">&nbsp;</td></tr>`
+    )
+    .join('');
+
+  // Banner and flag strip run edge to edge; everything under them, signature included, sits in one
+  // padded cell so the text lines up with the banner's own text (as in the race weekend preview).
+  const top = `
+    ${emailHeader}
+    ${emailBanner(et(lang, 'seasonRecap.banner', { season }))}
+    <img src="${process.env.FRONTEND_URL}/email-checkers.png?v=${CHECKERS_VERSION}" width="600" alt="" style="display: block; width: 100%; max-width: 100%; height: auto; border: 0; margin: -24px 0 0;" />`;
+  const body = `
+    <p style="margin: 0 0 14px;">${et(lang, 'common.hello', { name: escapeHtml(nickname) })}</p>
+    <p style="margin: 0 0 18px; line-height: 1.5;">${say('seasonRecap.intro')}</p>
+    ${place}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 20px;">${rows}</table>
+    ${emailBanner(et(lang, 'seasonRecap.cta'), { url: `${process.env.FRONTEND_URL}/recap/${season}`, bg: BRAND_NAVY, color: '#ffffff' })}
+    <p style="line-height: 1.5; margin: -8px 0 14px;">${say('seasonRecap.more')}</p>
+    <p style="line-height: 1.5; margin: 0;">${say('seasonRecap.thanks')}</p>
+    ${emailSignature()}
+    ${emailFooter(unsubscribeUrl, lang)}`;
+
+  return {
+    from: process.env.EMAIL_FROM,
+    subject: et(lang, 'seasonRecap.subject', { season }),
+    html: emailDocument(
+      `${top}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding: 22px 22px 26px; font-family: Arial, sans-serif;">${body}</td></tr></table>`,
+      lang,
+      { signature: false }
+    ),
+  };
+};
+
+export const sendSeasonRecapEmail = async (
+  email: string,
+  nickname: string,
+  language: string | null | undefined,
+  data: SeasonRecapMailData,
+  unsubscribeUrl?: string
+): Promise<boolean> => {
+  const mail = renderSeasonRecap(data, nickname, language, unsubscribeUrl);
+  try {
+    await transporter.sendMail({ ...mail, to: recipient(nickname, email), ...unsubscribeOptions(unsubscribeUrl) });
+    console.log('Season recap sent to:', nickname, `[${normalizeLang(language)}]`);
+    return true;
+  } catch (error) {
+    console.error('Error sending season recap to', nickname, ':', maskedError(error));
     return false;
   }
 };

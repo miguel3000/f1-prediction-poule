@@ -21,6 +21,7 @@ import liveTimingRoutes from './routes/liveTiming';
 import pitwallRoutes from './routes/pitwall';
 import tutorialRoutes from './routes/tutorial';
 import groupRoutes from './routes/groups';
+import seasonRecapRoutes from './routes/seasonRecap';
 import { startLiveTimingIngest } from './services/liveTimingService';
 import { startEmailRetries } from './services/emailLog';
 import { pickLang, renderIndex } from './utils/seoMeta';
@@ -92,6 +93,7 @@ app.use('/api/live-timing', liveTimingLimiter, liveTimingRoutes);
 app.use('/api/pitwall', pitwallRoutes);
 app.use('/api/tutorial', tutorialRoutes);
 app.use('/api/groups', groupRoutes);
+app.use('/api/season-recap', seasonRecapRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

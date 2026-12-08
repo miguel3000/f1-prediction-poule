@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 interface ProtectedRouteProps {
@@ -10,8 +10,11 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ children, requireAdmin, requirePitwall }: ProtectedRouteProps) => {
   const { user, token } = useContext(AuthContext);
+  const { pathname, search } = useLocation();
 
-  if (!token) return <Navigate to="/auth" replace />;
+  // The login page sends them back here, so a link from a mail survives logging in. Passed as
+  // router state, never in the address, so no one can craft a link that redirects elsewhere.
+  if (!token) return <Navigate to="/auth" replace state={{ from: pathname + search }} />;
 
   // On a fresh page load the token is known before the profile fetch resolves —
   // wait for it rather than briefly redirecting an admin away from /pitlane.

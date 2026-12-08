@@ -203,7 +203,7 @@ export const SEO_PAGES: SeoPage[] = [
       { h: 3, key: 's2.2.title' },
       { p: 's2.2.text' },
       { h: 2, key: 's3.title' },
-      { ul: [1, 2, 3, 4].map((n): SeoItem => [`s3.${n}.label` as Key, `s3.${n}.text` as Key]) },
+      { ul: [1, 2, 3, 4, 5].map((n): SeoItem => [`s3.${n}.label` as Key, `s3.${n}.text` as Key]) },
       { p: 's3.note' },
       { h: 2, key: 's4.title' },
       { h: 3, key: 's4.1.title' },

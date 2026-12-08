@@ -117,6 +117,18 @@ const en = {
   'racePreview.close': 'Predictions close {n} min before the start.',
   'racePreview.mapAlt': 'Layout of {circuit}',
 
+  'seasonRecap.subject': 'Your {season} Poule Position season',
+  'seasonRecap.banner': 'Season {season} is over',
+  'seasonRecap.intro': 'This was your season in short.',
+  'seasonRecap.finished': 'You finished',
+  'seasonRecap.of': 'of {players} players',
+  'seasonRecap.points': 'points',
+  'seasonRecap.exact': 'positions exactly right',
+  'seasonRecap.winners': 'winners called',
+  'seasonRecap.cta': 'See your full recap',
+  'seasonRecap.more': 'It is on the site, card by card, with an image you can share. Log in to see it.',
+  'seasonRecap.thanks': 'Thanks for playing. See you next season.',
+
   'reset.subject': 'Reset your Poule Position password',
   'reset.banner': 'Reset Your Password',
   'reset.intro':
@@ -274,6 +286,18 @@ const nl: Record<EmailKey, string> = {
   'racePreview.cta': 'Doe je voorspelling',
   'racePreview.close': 'Voorspellingen sluiten {n} min voor de start.',
   'racePreview.mapAlt': 'Plattegrond van {circuit}',
+
+  'seasonRecap.subject': 'Jouw Poule Position-seizoen {season}',
+  'seasonRecap.banner': 'Seizoen {season} zit erop',
+  'seasonRecap.intro': 'Dit was jouw seizoen in het kort.',
+  'seasonRecap.finished': 'Je eindigde als',
+  'seasonRecap.of': 'van {players} spelers',
+  'seasonRecap.points': 'punten',
+  'seasonRecap.exact': 'posities precies goed',
+  'seasonRecap.winners': 'winnaars goed voorspeld',
+  'seasonRecap.cta': 'Bekijk je hele overzicht',
+  'seasonRecap.more': 'Op de site staat het kaart voor kaart, met een afbeelding die je kunt delen. Log in om het te zien.',
+  'seasonRecap.thanks': 'Bedankt voor het meespelen. Tot volgend seizoen.',
 
   'reset.subject': 'Reset je Poule Position-wachtwoord',
   'reset.banner': 'Reset je wachtwoord',

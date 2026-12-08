@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useContext } from 'react';
+import { useEffect, useContext, useRef, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
+import { getSeasonShowcase } from '../services/api';
 import {
   RacingFlagIcon, CheckeredFlagIcon, HelmetIcon, TeamIcon, TrophyIcon,
   PredictionIcon, ChartIcon, NewsIcon, LiveIcon, PitWallIcon, ClipboardIcon, InfoIcon, ShieldIcon, WrenchIcon, BookIcon, HelpIcon,
@@ -21,9 +22,34 @@ const Navigation = ({ isOpen, onClose }: NavigationProps) => {
     return () => { document.body.style.overflow = 'unset'; };
   }, [isOpen]);
 
+  // The season whose recap this player has. Asked once per login, the first time the menu opens:
+  // every call counts against the visitor's request limit.
+  const [recapSeason, setRecapSeason] = useState<number | null>(null);
+  const askedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (!user) {
+      askedFor.current = null;
+      setRecapSeason(null);
+      return;
+    }
+    if (!isOpen || askedFor.current === user.id) return;
+    const id = user.id;
+    askedFor.current = id;
+    getSeasonShowcase()
+      .then(({ data }) => {
+        if (askedFor.current === id) setRecapSeason(data.season !== null && data.has_recap ? data.season : null);
+      })
+      .catch(() => {
+        askedFor.current = null; // the menu works without it; ask again next time
+      });
+  }, [isOpen, user]);
+
   const menuItems = [
     { path: '/', label: t('nav.home'), icon: <RacingFlagIcon /> },
   ];
+  if (user && recapSeason !== null) {
+    menuItems.push({ path: `/recap/${recapSeason}`, label: t('recap.yourRecap', { season: recapSeason }), icon: <TrophyIcon /> });
+  }
   if (user) {
     menuItems.push(
       { path: '/races',       label: t('nav.raceOverview'), icon: <CheckeredFlagIcon /> },

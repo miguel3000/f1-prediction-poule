@@ -8,7 +8,10 @@ import PredictionInterface from '../components/PredictionInterface';
 import SprintPredictionInterface from '../components/SprintPredictionInterface';
 import RaceTypeToggle from '../components/RaceTypeToggle';
 import RaceWeekendBanner from '../components/RaceWeekendBanner';
-import { getUpcomingRaces } from '../services/api';
+import SeasonPodium from '../components/SeasonPodium';
+import OffSeasonPanel from '../components/OffSeasonPanel';
+import ChampionStrip from '../components/ChampionStrip';
+import { getUpcomingRaces, getSeasonShowcase, SeasonShowcase } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
 
@@ -28,7 +31,11 @@ const Homepage = () => {
   const [upcomingRaces, setUpcomingRaces] = useState<Race[]>([]);
   const [activeTab, setActiveTab] = useState<'sprint' | 'main'>('main');
   const [loading, setLoading] = useState(true);
-  const { user } = useContext(AuthContext);
+  // True only when the server says there is no race to come; a failed request is not the end of a season.
+  const [offSeason, setOffSeason] = useState(false);
+  const [showcase, setShowcase] = useState<SeasonShowcase | null>(null);
+  const [showcaseFailed, setShowcaseFailed] = useState(false);
+  const { user, token } = useContext(AuthContext);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t } = useLang();
@@ -36,6 +43,17 @@ const Homepage = () => {
   useEffect(() => {
     fetchUpcomingRaces();
   }, []);
+
+  // The last finished season, for the podium (or the champion strip until the next season starts)
+  useEffect(() => {
+    if (!token) return;
+    getSeasonShowcase()
+      .then((res) => setShowcase(res.data))
+      .catch((error) => {
+        console.error('Failed to fetch the season:', error);
+        setShowcaseFailed(true);
+      });
+  }, [token]);
 
   const fetchUpcomingRaces = async () => {
     try {
@@ -59,8 +77,9 @@ const Homepage = () => {
       } else {
         setActiveTab('main');
       }
-    } catch (error) {
-      console.error('Failed to fetch upcoming races:', error);
+    } catch (error: any) {
+      if (error?.response?.status === 404) setOffSeason(true);
+      else console.error('Failed to fetch upcoming races:', error);
     } finally {
       setLoading(false);
     }
@@ -73,8 +92,12 @@ const Homepage = () => {
   // results are synced — the backend already stops returning this round entirely
   // once the main race also completes, so this doesn't need its own status check.
   const hasSprint = !!sprintRace;
+  const finished = showcase && showcase.season !== null && showcase.show_on_homepage ? showcase : null;
 
-  if (loading) {
+  // Off season the podium is the page: wait for it rather than flash "No upcoming races" first.
+  const awaitingPodium = offSeason && !!token && !showcase && !showcaseFailed;
+
+  if (loading || awaitingPodium) {
     return (
       <div className="text-center py-16">
         <div className="animate-spin h-16 w-16 border-b-2 border-f1-yellow-500 mx-auto" style={{ borderRadius: 0 }}></div>
@@ -88,11 +111,15 @@ const Homepage = () => {
       <div className="text-center py-16">
         <CircuitBackground circuitName={nextRace?.circuit_name} />
         <LogoMark className="h-16 sm:h-20 w-auto mx-auto mb-6" />
-        <Banner
-          nextRaceDate={mainRace ? new Date(mainRace.race_date) : (nextRace ? new Date(nextRace.race_date) : undefined)}
-          nextRaceName={nextRace?.race_name}
-          qualifyingDate={mainRace?.qualifying_date ? new Date(mainRace.qualifying_date) : undefined}
-        />
+        {offSeason ? (
+          <OffSeasonPanel />
+        ) : (
+          <Banner
+            nextRaceDate={mainRace ? new Date(mainRace.race_date) : (nextRace ? new Date(nextRace.race_date) : undefined)}
+            nextRaceName={nextRace?.race_name}
+            qualifyingDate={mainRace?.qualifying_date ? new Date(mainRace.qualifying_date) : undefined}
+          />
+        )}
         <div className="mt-12 max-w-2xl mx-auto">
           <button
             onClick={() => navigate('/auth')}
@@ -112,6 +139,8 @@ const Homepage = () => {
       </div>
     );
   }
+
+  if (offSeason && finished) return <SeasonPodium data={finished} />;
 
   if (!nextRace) {
     return (
@@ -149,6 +178,8 @@ const Homepage = () => {
           <div className="text-center py-8 text-white">{t('home.noRaceAvailable')}</div>
         )}
       </div>
+
+      {finished && <ChampionStrip data={finished} />}
     </div>
   );
 };

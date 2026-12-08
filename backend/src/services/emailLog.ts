@@ -1,5 +1,6 @@
 import { query } from '../config/database';
 import { sendWelcomeEmail, sendMemberNotice, MemberNoticeDetails } from './emailService';
+import { maskedError } from '../utils/maskAddresses';
 
 // Sign-up and departure emails go through here so that every attempt is written to the
 // database: a send that fails (SMTP down, wrong password) is retried automatically and
@@ -24,8 +25,6 @@ type Payload = WelcomePayload | MemberNoticeDetails;
 const MAX_ATTEMPTS = 5;
 const RETRY_EVERY_MINUTES = 10; // grows with every attempt: 10, 20, 30, 40 minutes
 const GIVE_UP_AFTER_HOURS = 24;
-const maskAddresses = (text: string) => text.replace(/[^\s<>"',;:()]+@[^\s<>"',;:()]+/g, '[address]');
-const errorText = (error: unknown) => maskAddresses(error instanceof Error ? error.message : String(error)).slice(0, 500);
 
 const dispatch = async (kind: LoggedEmailKind, recipient: string, payload: Payload, late: boolean) => {
   if (kind === 'welcome') {
@@ -45,7 +44,7 @@ const attempt = async (id: number, kind: LoggedEmailKind, recipient: string, pay
     await query(`UPDATE email_log SET status = 'sent', last_error = NULL, payload = payload - 'email', updated_at = NOW() WHERE id = $1`, [id]);
   } catch (error) {
     console.error(`Email (${kind}, log #${id}) failed:`, error);
-    await query(`UPDATE email_log SET status = 'failed', last_error = $2, updated_at = NOW() WHERE id = $1`, [id, errorText(error)]);
+    await query(`UPDATE email_log SET status = 'failed', last_error = $2, updated_at = NOW() WHERE id = $1`, [id, maskedError(error)]);
   }
 };
 

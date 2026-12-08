@@ -44,6 +44,7 @@ const PrivacyPolicy = () => {
               <li><strong>{t('s3.2.label')}</strong> {t('s3.2.text')}</li>
               <li><strong>{t('s3.3.label')}</strong> {t('s3.3.text')}</li>
               <li><strong>{t('s3.4.label')}</strong> {t('s3.4.text')}</li>
+              <li><strong>{t('s3.5.label')}</strong> {t('s3.5.text')}</li>
             </ul>
             <p className="mt-3">{t('s3.note')}</p>
           </Section>

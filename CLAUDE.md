@@ -175,6 +175,7 @@ PostgreSQL with these main tables:
 - `driver_exclusions` - Drivers not racing a weekend (season, round, driver_id, optional stand-in); see `decisions.md` "Drivers not racing a weekend"
 - `fia_documents` / `fia_checks` - Weekend flags: every FIA decision document seen on a race weekend (and live-feed driver-list differences), what was read from it and whether the owner was emailed; one row per watcher run. See `decisions.md` "Weekend flags"
 - `race_preview_log` (who has had the Thursday preview for which race) and `app_settings` (owner switches, e.g. `race_preview_auto`); see `decisions.md` "Email"
+- `season_snapshots`, `season_recaps`, `season_awards`, `season_recap_log` - the frozen end of a season: final ranks and recap numbers, awards, who has had the recap mail; see `decisions.md` "Season wrap-up"
 - `users.can_start_groups` (may start groups, Pitlane switch) and `users.plays_in_main` (appears in the main poule); see `decisions.md` "Groups"
 - Player points are summed per season from `predictions.points_earned` and `sprint_predictions.points_earned` (`services/seasonPoints.ts`); `users.total_points` is unused. Which season the app is in: `services/season.ts`. See `decisions.md` "Seasons"
 
@@ -191,6 +192,7 @@ All routes prefixed with `/api`:
 - `/stats` - Practice, qualifying, race results
 - `/upload` - Avatar uploads
 - `/admin` - Admin functions
+- `/season-recap` - Frozen season: `/latest` (public, the year only), `/` podium, awards and standings, `/:season/me` own recap (authenticated)
 - `/groups` - Group play: my groups, create/rename/delete, invite link, join, leave (authenticated; `GET /groups/join/:code` is a public preview)
 
 ## Environment Variables

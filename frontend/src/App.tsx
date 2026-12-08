@@ -26,6 +26,7 @@ import PitWall from './pages/PitWall';
 import Player from './pages/Player';
 import Groups from './pages/Groups';
 import JoinGroup from './pages/JoinGroup';
+import SeasonRecap from './pages/SeasonRecap';
 import { AuthContext } from './context/AuthContext';
 import { SeasonProvider } from './context/SeasonContext';
 import { useLang } from './i18n/LanguageContext';
@@ -51,6 +52,7 @@ const AppRoutes = () => (
     <Route path="/live" element={<ProtectedRoute><LiveTiming /></ProtectedRoute>} />
     <Route path="/groups" element={<ProtectedRoute><Groups /></ProtectedRoute>} />
     <Route path="/players/:id" element={<ProtectedRoute><Player /></ProtectedRoute>} />
+    <Route path="/recap/:season" element={<ProtectedRoute><SeasonRecap /></ProtectedRoute>} />
     <Route path="/pitwall" element={<ProtectedRoute requirePitwall><PitWall /></ProtectedRoute>} />
     <Route path="/privacy" element={<PrivacyPolicy />} />
     <Route path="/about" element={<About />} />

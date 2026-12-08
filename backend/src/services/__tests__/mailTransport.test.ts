@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMailTransporter, unsubscribeOptions } from '../mailTransport';
 import { htmlToText } from '../htmlToText';
-import { transporter, sendBroadcastEmail, sendNewsletterEmail, sendRacePreviewEmail, sendPredictionConfirmation, sendProvisionalResults, renderRacePreview } from '../emailService';
+import { transporter, sendBroadcastEmail, sendNewsletterEmail, sendRacePreviewEmail, sendPredictionConfirmation, sendProvisionalResults, renderRacePreview, sendSeasonRecapEmail } from '../emailService';
 import { newsletters } from '../../newsletters';
 import { weekendSessions } from '../weekendSchedule';
 import type { JolpiRace } from '../jolpiService';
@@ -89,6 +89,13 @@ test('the_broadcast_carries_the_one_click_unsubscribe_headers', async () => {
 test('the_newsletter_carries_the_one_click_unsubscribe_headers', async () => {
   const [name] = Object.keys(newsletters);
   const mail = await capture(() => sendNewsletterEmail('player@example.test', 'Kimi', 'nl', newsletters[name], UNSUB));
+  assert.equal(mail.list?.unsubscribe, UNSUB);
+  assert.equal(mail.headers?.['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+});
+
+test('the_season_recap_carries_the_one_click_unsubscribe_headers', async () => {
+  const data = { season: 2026, rank: 1, players: 14, points: 746, exact: 31, winners: 11 };
+  const mail = await capture(() => sendSeasonRecapEmail('player@example.test', 'Kimi', 'nl', data, UNSUB));
   assert.equal(mail.list?.unsubscribe, UNSUB);
   assert.equal(mail.headers?.['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
 });

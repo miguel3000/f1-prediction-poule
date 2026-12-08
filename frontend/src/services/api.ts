@@ -363,3 +363,69 @@ export interface PlayerPageData {
 }
 export const getPlayerPredictions = (id: number, poule?: string, season?: number) =>
   api.get<PlayerPageData>(`/api/players/${id}/predictions`, { params: { poule, season } });
+
+// The frozen end of a season: podium, awards, standings and your own recap
+export type AwardKey = 'race_of_season' | 'sharpshooter' | 'race_pace' | 'winner_caller';
+
+export interface SeasonStanding {
+  user_id: number;
+  nickname: string;
+  avatar_url: string | null;
+  rank: number;
+  points: number;
+  is_ai: boolean;
+}
+
+export interface SeasonAward {
+  award: AwardKey;
+  user_id: number;
+  nickname: string;
+  avatar_url: string | null;
+  value: number;
+  detail: { race_name?: string };
+}
+
+export type SeasonShowcase =
+  | { season: null }
+  | {
+      season: number;
+      players: number;
+      main_races: number;
+      sprint_races: number;
+      standings: SeasonStanding[];
+      awards: SeasonAward[];
+      has_recap: boolean;
+      show_on_homepage: boolean;
+    };
+
+export const getSeasonShowcase = () => api.get<SeasonShowcase>('/api/season-recap');
+
+// Public: only the year, for the logged-out homepage
+export const getLatestFrozenSeason = () => api.get<{ season: number | null }>('/api/season-recap/latest');
+
+export interface MyRecap {
+  season: number;
+  nickname: string;
+  avatar_url: string | null;
+  rank: number | null; // null: plays only in groups
+  players: number;
+  points: number;
+  main_races: number;
+  sprint_races: number;
+  stats: {
+    predictions: { main: number; sprint: number };
+    exact: number;
+    near: number;
+    winners: number;
+    first_retirement: { right: number; races: number };
+    best_race: { race_name: string; race_type: 'main' | 'sprint'; round: number; points: number } | null;
+    favourite_winner: { driver: string; picked: number; right: number } | null;
+    money_driver: { driver: string; points: number } | null;
+    autopilot: { count: number; points: number };
+    climb: Array<{ round: number; race_name: string; rank: number }>;
+  };
+  awards: Array<{ award: AwardKey; value: number; detail: { race_name?: string } }>;
+  groups: Array<{ name: string; rank: number; size: number }>;
+}
+
+export const getMyRecap = (season: number) => api.get<MyRecap>(`/api/season-recap/${season}/me`);

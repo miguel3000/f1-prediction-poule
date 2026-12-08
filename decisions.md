@@ -223,6 +223,46 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
 - The driver table needs a row for a stand-in before qualifying (results are matched by car number):
   add it, for example Hirakawa #50 for Haas, 31 Oct 2026.
 
+### Season wrap-up
+
+When the last race of a season is final, the season is **frozen** once, by hand
+(`scripts/seasonRecap.ts`, `services/seasonRecapService.ts`; tables `season_snapshots`,
+`season_recaps`, `season_awards`, `season_recap_log`). The podium, the recap page and the recap mail
+read only the frozen copy, so later sign-ups or a deleted account cannot rewrite the ranks. One thing
+is still read live, by the group rule: a player who has since left the main poule is hidden from the
+main podium, awards and standings (their place stays empty; their own recap does not change).
+
+- A freeze is refused while any race of the season is not `completed` or has no results, and a second
+  freeze needs `--replace`, which is refused once a recap mail has gone out. A penalty that lands
+  after that does not change the frozen numbers.
+- Ranks are 1, 1, 3 style among main-poule players with at least one prediction. The AI player is
+  ranked but wins no award and gets no mail. Players who never predicted have no recap.
+- Awards, ties shared, every scored prediction counts (auto-copies included, the owner's choice):
+  race of the season (highest score in one Grand Prix), sharpshooter (highest share of exact
+  positions, at least 5 predictions), race pace (highest average per Grand Prix, at least 5), winner
+  caller (most Grand Prix and sprint winners).
+- Only account ids and numbers are stored; nickname and avatar are read live, and deleting an account
+  removes that player's recap, awards and mail log.
+- Podium, awards and standings are for **logged-in** main-poule players. Logged out, the homepage says
+  which season is over and names nobody. A group-only player sees no main podium. The recap page
+  `/recap/<season>` shows only your own season.
+- The share image carries only the player's own nickname and numbers: no group, no other player.
+- The homepage shows the podium until the next calendar is loaded, then predictions with a champion
+  strip until that season's round 1 starts.
+
+Yearly steps, on the Pi (`docker exec f1-app node dist/scripts/seasonRecap.js --season 2026 ...`):
+
+1. No flag: dry run. Check the top three and the award winners.
+2. `--freeze` (after the owner's yes): the podium goes live.
+3. `--test` `[--as "Nickname"]` `[--lang en|nl]`: the mail to `ADMIN_EMAIL` only. Check both languages
+   and the button while logged out.
+4. `--send` `[--only "A,B"]` (only after an explicit yes): once per player. It skips unsubscribed
+   players and the AI; a failed mail is retried by running it again (after a time-out it may have
+   arrived the first time). The script stops on any word or flag it does not expect. "Started but never confirmed"
+   means a run died mid-send: check with that player before removing the log row.
+
+There is deliberately no cron job and no Pitlane button.
+
 ---
 
 ## 3. Data and results
@@ -594,8 +634,11 @@ Why: <two or three lines, sources named>
 
 ## 9. Open items and known gaps
 
-- Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails) have not been read by a
-  native speaker.
+- Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails, season recap) have not been
+  read by a native speaker.
+- Before the 2027 calendar is loaded: the auto-fill job (`services/autoFillService.ts`) has no season
+  filter, so a player who forgets round 1 would get their last 2026 prediction copied in, with 2026
+  drivers, and likely score nothing.
 - `f1.miguelm.nl` redirects to `pouleposition.nl`; the user removes the DNS record and the tunnel
   entry when its traffic is gone.
 - Sign-up emails to `moeders` and `SpaceAnanas` before 12 Oct were not logged; later ones are.
@@ -663,3 +706,4 @@ Why: <two or three lines, sources named>
 | 2026-11-20 | The race weekend preview switch is on: the Thursday job sends by itself from 26 Nov | The owner asked for it to run for the Qatar weekend; Las Vegas had already been sent by hand to all 15 players |
 | 2026-11-24 | Every mail gets a plain-text part, and announcement mails get `List-Unsubscribe` one-click headers (the unsubscribe endpoint accepts POST) | Players reported the mails land in spam folders; an HTML-only mail without those headers is one of the things spam filters mark down (not confirmed as the cause; authentication already passed) |
 | 2026-11-24 | Public pages carry their real text in the HTML for bots that do not run JavaScript, with structured data per page in its own language, plus `/llms.txt` and `/llms-full.txt`; all of it comes from the pages' own locale strings | AI crawlers only saw an empty page (the app is client-rendered), so the rules and tutorial were invisible to them; the owner asked for better SEO and a clear, simple structure for AI bots |
+| 2026-12-07 | The finished season is frozen once; podium, awards and standings on the homepage for logged-in players, a personal recap page with a share image, and one short recap mail | The site was empty after the last race; live totals would have changed with next season's sign-ups |

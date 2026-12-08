@@ -324,6 +324,53 @@ const runMigration = async () => {
     `);
     console.log('race_preview_log and app_settings ensured.');
 
+    // End-of-season snapshot (decisions.md, "Season wrap-up"): the final standings, each player's recap
+    // numbers and the awards, frozen once so they no longer move when accounts or poules change. Only
+    // numbers and user ids are stored; nickname and avatar are read from the account when shown.
+    console.log('Checking for season snapshot tables...');
+    await query(`
+      CREATE TABLE IF NOT EXISTS season_snapshots (
+        season INTEGER PRIMARY KEY,
+        frozen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        players INTEGER NOT NULL,
+        main_races INTEGER NOT NULL,
+        sprint_races INTEGER NOT NULL
+      )
+    `);
+    await query(`
+      CREATE TABLE IF NOT EXISTS season_recaps (
+        season INTEGER NOT NULL REFERENCES season_snapshots(season) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        rank INTEGER,
+        points INTEGER NOT NULL,
+        is_ai BOOLEAN NOT NULL DEFAULT FALSE,
+        stats JSONB NOT NULL,
+        PRIMARY KEY (season, user_id)
+      )
+    `);
+    await query(`
+      CREATE TABLE IF NOT EXISTS season_awards (
+        season INTEGER NOT NULL REFERENCES season_snapshots(season) ON DELETE CASCADE,
+        award VARCHAR(30) NOT NULL,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        value NUMERIC NOT NULL,
+        detail JSONB NOT NULL DEFAULT '{}',
+        PRIMARY KEY (season, award, user_id)
+      )
+    `);
+    // Who has had the recap mail. Deliberately not tied to the snapshot: replacing it must never
+    // forget who was already mailed.
+    await query(`
+      CREATE TABLE IF NOT EXISTS season_recap_log (
+        season INTEGER NOT NULL,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        sent_at TIMESTAMPTZ,
+        PRIMARY KEY (season, user_id)
+      )
+    `);
+    console.log('season snapshot tables ensured.');
+
     // Drop magic_links table (no longer needed - password auth only)
     console.log('Dropping magic_links table if it exists...');
     await query(`DROP TABLE IF EXISTS magic_links`);

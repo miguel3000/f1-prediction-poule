@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { registerWithPassword, loginWithPassword, forgotPassword, getNicknameSuggestion, previewInvite } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import LogoMark from '../components/LogoMark';
@@ -7,6 +7,8 @@ import { useLang } from '../i18n/LanguageContext';
 
 const Auth = () => {
   const navigate = useNavigate();
+  // Set by ProtectedRoute: the page that asked for a login.
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { login } = useContext(AuthContext);
   const { t, tError, lang } = useLang();
 
@@ -91,8 +93,8 @@ const Auth = () => {
       } else {
         const response = await loginWithPassword(email, password);
         login(response.data.token);
-        // Back to the invite page to accept it.
-        navigate(joinCode ? `/join/${encodeURIComponent(joinCode)}` : '/');
+        // Back to the invite page to accept it, or to the page that asked for the login.
+        navigate(joinCode ? `/join/${encodeURIComponent(joinCode)}` : from ?? '/');
       }
     } catch (error: any) {
       setMessage(tError(error.response?.data?.error, 'auth.somethingWrong'));
