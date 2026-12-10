@@ -25,6 +25,7 @@ export interface OpenF1Meeting {
   circuit_short_name: string;
   date_start: string;
   year: number;
+  is_cancelled?: boolean;
 }
 
 export interface OpenF1Session {
@@ -33,6 +34,7 @@ export interface OpenF1Session {
   date_start: string;
   date_end: string;
   meeting_key: number;
+  is_cancelled?: boolean;
 }
 
 export interface OpenF1Driver {
@@ -72,6 +74,20 @@ export const getSessions = async (meetingKey: number): Promise<OpenF1Session[]> 
     return response.data;
   } catch (error) {
     logUnlessNoData('sessions', error);
+    throw error;
+  }
+};
+
+// Every session of every meeting of a year in one call (OpenF1 answers a few calls a second at most,
+// so a calendar of 24 weekends must not cost 24 of them).
+export const getYearSessions = async (year: number): Promise<OpenF1Session[]> => {
+  try {
+    const response = await axios.get(`${OPENF1_API_URL}/sessions`, {
+      params: { year }
+    });
+    return response.data;
+  } catch (error) {
+    logUnlessNoData('sessions of the year', error);
     throw error;
   }
 };

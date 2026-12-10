@@ -7,6 +7,7 @@ import { getExcludedDriverIds } from '../services/driverExclusionService';
 import { activeSeason, listSeasons, seasonFromQuery, seasonToLoad } from '../services/season';
 import { weekendSessions } from '../services/weekendSchedule';
 import { getSeasonOpener } from '../services/seasonOpener';
+import { loadCalendar, saveCalendar, CalendarSourceError } from '../services/calendarLoad';
 
 // Get qualifying order for a race (with fallback to previous race results)
 export const getQualifyingOrder = async (req: Request, res: Response) => {
@@ -253,97 +254,20 @@ export const getSeasons = async (_req: Request, res: Response) => {
 
 export const syncRaces = async (req: Request, res: Response) => {
   try {
-    // Fetch races from Jolpi API. A new season is loaded by passing ?season= (or on 1 January).
+    // A new season is loaded by passing ?season= (or on 1 January). Jolpi is the official calendar;
+    // until it publishes the season, OpenF1's early copy is loaded instead (services/calendarLoad.ts).
     const season = seasonToLoad(req.query.season);
-    const jolpiRaces = await jolpiService.getRaces(season);
-    let totalCount = 0;
-
-    for (const race of jolpiRaces) {
-      const raceDate = new Date(`${race.date}T${race.time || '00:00:00'}`);
-      const roundNum = parseInt(race.round);
-      // A weekend has a sprint exactly when the official schedule lists a Sprint session —
-      // never from a hand-kept list of round numbers (the 2026 calendar's numbering differs
-      // from the one such a list was written for).
-      const hasSprint = !!race.Sprint?.date;
-
-      // Build qualifying date if available
-      const qualifyingDate = race.Qualifying
-        ? new Date(`${race.Qualifying.date}T${race.Qualifying.time}`)
-        : null;
-
-      // Insert main race
-      await query(
-        `INSERT INTO races (season, round, race_name, circuit_name, country, race_date, qualifying_date, race_time, race_type, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-         ON CONFLICT (season, round, race_type) DO UPDATE SET
-           race_name = EXCLUDED.race_name,
-           circuit_name = EXCLUDED.circuit_name,
-           country = EXCLUDED.country,
-           race_date = EXCLUDED.race_date,
-           qualifying_date = EXCLUDED.qualifying_date,
-           race_time = EXCLUDED.race_time`,
-        [
-          parseInt(race.season),
-          roundNum,
-          race.raceName,
-          race.Circuit.circuitName,
-          race.Circuit.Location.country,
-          raceDate,
-          qualifyingDate,
-          race.time,
-          'main',
-          new Date() > raceDate ? 'completed' : 'upcoming'
-        ]
-      );
-      totalCount++;
-
-      // Insert sprint race if this round has one
-      if (hasSprint) {
-        // The sprint's real start from the schedule (UTC), which is also when its predictions lock
-        const sprintTime = race.Sprint!.time ?? '00:00:00Z';
-        const sprintDate = new Date(`${race.Sprint!.date}T${sprintTime.endsWith('Z') ? sprintTime : `${sprintTime}Z`}`);
-
-        await query(
-          `INSERT INTO races (season, round, race_name, circuit_name, country, race_date, race_time, race_type, status)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-           ON CONFLICT (season, round, race_type) DO UPDATE SET
-             race_name = EXCLUDED.race_name,
-             circuit_name = EXCLUDED.circuit_name,
-             country = EXCLUDED.country,
-             race_date = EXCLUDED.race_date,
-             race_time = EXCLUDED.race_time`,
-          [
-            parseInt(race.season),
-            roundNum,
-            `${race.raceName} Sprint`,
-            race.Circuit.circuitName,
-            race.Circuit.Location.country,
-            sprintDate,
-            race.Sprint!.time ?? '00:00:00Z',
-            'sprint',
-            new Date() > sprintDate ? 'completed' : 'upcoming'
-          ]
-        );
-        totalCount++;
-      }
+    const { source, weekends } = await loadCalendar(season);
+    if (source === 'none') {
+      return res.status(404).json({ error: `No ${season} race calendar yet, neither at Jolpi nor at OpenF1` });
     }
-
-    // Remove sprint rows the official schedule does not list (e.g. left by an older, wrong
-    // sprint list). Only rows nobody has used: with predictions or results they are kept.
-    const sprintRounds = jolpiRaces.filter((r) => r.Sprint?.date).map((r) => parseInt(r.round));
-    if (jolpiRaces.length > 0) {
-      const removed = await query(
-        `DELETE FROM races r
-         WHERE r.season = $1 AND r.race_type = 'sprint' AND r.round <> ALL($2::int[])
-           AND NOT EXISTS (SELECT 1 FROM sprint_predictions WHERE race_id = r.id)
-           AND NOT EXISTS (SELECT 1 FROM sprint_results WHERE race_id = r.id)`,
-        [season, sprintRounds]
-      );
-      if (removed.rowCount) console.log(`Removed ${removed.rowCount} sprint row(s) not in the official schedule`);
-    }
-
-    res.json({ message: 'Races synchronized successfully', mainRaces: jolpiRaces.length, totalWithSprints: totalCount });
+    const { mainRaces, totalWithSprints } = await saveCalendar(season, weekends);
+    const message = source === 'jolpi'
+      ? 'Races synchronized successfully'
+      : `Races loaded from OpenF1: Jolpi has no ${season} calendar yet. Dates and times are OpenF1's and can still move; circuit names are OpenF1's short names. Run Sync Race Calendar again once Jolpi has the season and it takes over.`;
+    res.json({ message, source, mainRaces, totalWithSprints });
   } catch (error) {
+    if (error instanceof CalendarSourceError) return res.status(502).json({ error: error.message });
     console.error('Sync races error:', error);
     res.status(500).json({ error: 'Failed to sync races' });
   }

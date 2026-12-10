@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import { query } from '../config/database';
-import * as openF1Service from '../services/openF1Service';
 import * as jolpiService from '../services/jolpiService';
 import { seasonFromQuery, seasonToLoad } from '../services/season';
+import { loadRoster, saveRoster, type Roster } from '../services/driverRoster';
 
 export const getDrivers = async (req: Request, res: Response) => {
   try {
@@ -105,45 +105,41 @@ export const syncDrivers = async (req: Request, res: Response) => {
   try {
     const season = seasonToLoad(req.query.season);
 
-    // Try OpenF1 first, fallback to Jolpi
-    let drivers;
+    // OpenF1 first (services/driverRoster.ts: the latest entry list of the season, or the previous
+    // season's carried over while the season has not started); Jolpi when OpenF1 has nothing or fails.
+    let roster: Roster;
     try {
-      const openF1Drivers = await openF1Service.getLatestDrivers(season);
-      drivers = openF1Drivers.map(d => ({
-        number: d.driver_number,
-        name: d.full_name,
-        nameAcronym: d.name_acronym,
-        team: d.team_name,
-        nationality: d.country_code,
-        image_url: d.headshot_url || null,
-      }));
-    } catch {
-      // Fallback to Jolpi
+      roster = await loadRoster(season);
+    } catch (error) {
+      console.error('OpenF1 drivers failed, trying Jolpi:', (error as Error)?.message ?? error);
+      roster = { source: 'none', fromSeason: season, drivers: [] };
+    }
+    if (roster.drivers.length === 0) {
       const jolpiDrivers = await jolpiService.getDrivers(season);
-      drivers = jolpiDrivers.map(d => ({
-        number: parseInt(d.permanentNumber),
-        name: `${d.givenName} ${d.familyName}`,
-        nameAcronym: d.code || d.familyName.substring(0, 3).toUpperCase(),
-        team: 'Unknown', // Jolpi doesn't provide team in drivers endpoint
-        nationality: d.nationality,
-        image_url: null,
-      }));
+      roster = {
+        source: jolpiDrivers.length > 0 ? 'season' : 'none',
+        fromSeason: season,
+        drivers: jolpiDrivers.map((d) => ({
+          number: parseInt(d.permanentNumber),
+          name: `${d.givenName} ${d.familyName}`,
+          nameAcronym: d.code || d.familyName.substring(0, 3).toUpperCase(),
+          team: 'Unknown', // Jolpi doesn't provide team in drivers endpoint
+          nationality: d.nationality,
+          imageUrl: null,
+        })),
+      };
+    }
+    if (roster.drivers.length === 0) {
+      return res.status(404).json({ error: `No ${season} drivers yet, neither at OpenF1 nor at Jolpi` });
     }
 
-    // Insert/update basic driver info
-    for (const driver of drivers) {
-      await query(
-        `INSERT INTO drivers (driver_number, name, name_acronym, team, nationality, image_url, season)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         ON CONFLICT (driver_number, season) DO UPDATE SET
-           name = EXCLUDED.name,
-           name_acronym = EXCLUDED.name_acronym,
-           team = EXCLUDED.team,
-           nationality = EXCLUDED.nationality,
-           image_url = COALESCE(EXCLUDED.image_url, drivers.image_url)`,
-        [driver.number, driver.name, driver.nameAcronym, driver.team, driver.nationality, driver.image_url ?? null, season]
-      );
-    }
+    const { saved, removed } = await saveRoster(season, roster.drivers);
+    const removedNote = removed > 0 ? ` ${removed} driver(s) who are no longer on the list were removed.` : '';
+    const message = roster.source === 'carried_over'
+      ? `OpenF1 has no ${season} entry list yet (it appears once the first session of the season has run). ` +
+        `Loaded the ${roster.fromSeason} drivers as a provisional ${season} roster: drivers who moved or joined are not in it. ` +
+        `Run Sync Drivers again after the first practice.${removedNote}`
+      : `Drivers synchronized successfully.${removedNote}`;
 
     // Fetch and update championship points from Jolpi
     try {
@@ -167,16 +163,22 @@ export const syncDrivers = async (req: Request, res: Response) => {
       }
 
       res.json({
-        message: 'Drivers synchronized successfully',
-        driversCount: drivers.length,
+        message,
+        source: roster.source,
+        fromSeason: roster.fromSeason,
+        driversCount: saved,
+        removed,
         pointsUpdated
       });
     } catch (standingsError) {
       console.error('Error syncing driver points:', standingsError);
       // Still return success for driver info, but note points sync failed
       res.json({
-        message: 'Drivers synchronized (basic info only)',
-        driversCount: drivers.length,
+        message: `${message} (basic info only)`,
+        source: roster.source,
+        fromSeason: roster.fromSeason,
+        driversCount: saved,
+        removed,
         pointsWarning: 'Failed to sync championship points'
       });
     }

@@ -86,7 +86,8 @@ export const getRaces = async (season: number): Promise<JolpiRace[]> => {
   try {
     const response = await axios.get(`${JOLPI_API_URL}/${season}.json`);
     const races = response.data.MRData.RaceTable.Races || [];
-    f1Cache.set(key, races, CACHE_TTL.RACE_SCHEDULE);
+    // A season with no calendar yet is not remembered: Jolpi publishes it months after OpenF1 does
+    if (races.length > 0) f1Cache.set(key, races, CACHE_TTL.RACE_SCHEDULE);
     return races;
   } catch (error) {
     console.error('Error fetching races from Jolpi:', error);

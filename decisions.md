@@ -161,7 +161,14 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   Monday results sync looks at the last 60 days. `users.total_points` is no longer read or written.
   **Starting a new season** (yearly): in the Pitlane set the season in Admin Actions, run Sync Race
   Calendar and Sync Drivers, then update the hand-written line-ups on the Teams page (`LINEUP_SEASON`).
-  Season predictions are a future pre-season event.
+  Jolpi publishes the calendar months after OpenF1 does, so both syncs work before it: the calendar
+  falls back to OpenF1 (`services/calendarLoad.ts`) and the drivers come from OpenF1 too
+  (`services/driverRoster.ts`). Run Sync Race Calendar again once Jolpi has the season and it takes over
+  (official circuit names, times). OpenF1 has no entry list until a season's first session has run, so
+  before that Sync Drivers carries over the previous season's last grid as a **provisional** roster
+  (the message says so); run it again after the first practice. A sync removes a driver who left the
+  list only when nothing refers to him (no prediction, result, grid or exclusion), and never on a list
+  shorter than 18. Season predictions are a future pre-season event.
 
 ### Groups (private poules)
 
@@ -251,7 +258,7 @@ main podium, awards and standings (their place stays empty; their own recap does
 - The share image carries only the player's own nickname and numbers: no group, no other player.
 - The homepage shows the podium until the next calendar is loaded, then predictions with a champion
   strip until that season's round 1 starts.
-- Until the next calendar is loaded, a countdown to lights out of the next season's first race sits
+- Until the next calendar is loaded (by either source), a countdown to lights out of the next season's first race sits
   under the heading of the podium page and of the logged-out page, in the signage stack of the race
   weekend banner (`SeasonOpener.tsx`, `GET /api/races/season-opener`, `services/seasonOpener.ts`). It is
   read from OpenF1, which lists every round with its session times months before Jolpi does, and never
@@ -283,7 +290,12 @@ There is deliberately no cron job and no Pitlane button.
 - After building on schedule or results data, audit every round against the source and report
   what was checked.
 - **Sources**: Jolpi/Ergast (schedule, results; no sprint-qualifying or practice endpoint; can
-  lag), OpenF1 (sessions, results; positions can be text like "RT"; `dnf` flag is set for
+  lag; an empty race list is never cached, so a season Jolpi has not published is asked for again),
+  OpenF1 (sessions, results, and the calendar and drivers of a season Jolpi has not published: it has
+  no round numbers, so the round is the place among the Grand Prix weekends by start date, testing
+  and cancelled weekends do not count, and it stops with an error rather than store a calendar with a
+  weekend that has no Race session; Jolpi wins whenever it has the season; sessions of the
+  Race, Sprint and Qualifying names only; positions can be text like "RT"; `dnf` flag is set for
   drivers with no final-segment time, so do not filter on it; a query with no rows, such as a
   session without data yet, answers HTTP 404 "No results found.", which is "nothing yet" and
   not logged as an error; any other OpenF1 failure is logged as one line, never as the whole
@@ -686,11 +698,13 @@ Why: <two or three lines, sources named>
 - Group play: a group-only player who loses their last group (leaves, is removed, or the group is
   deleted) is in no poule until they switch the main poule back on in the Profile; the server does
   not do that for them, and `PUT /api/auth/plays-in-main` still accepts "off" for a player with no group.
-- **The 2027 calendar and drivers are not loaded.** The official calendar was published on 16 Sep 2026
-  and OpenF1 has all 24 rounds with session times, but Jolpi (where the Pitlane calendar sync reads) had no
-  2027 races on 10 Dec, and the prediction screen builds its driver pool from the drivers of the race's
-  season. Until both are loaded nobody can predict round 1; the countdown covers the gap on screen only.
-  The session times are OpenF1's and can still move; the countdown follows them.
+- **The 2027 calendar and drivers are loadable but not yet loaded in production.** After the deploy the
+  owner runs, in the Pitlane with season 2027, Sync Race Calendar and then Sync Drivers. That loads 24
+  rounds (10 with a sprint) from OpenF1 and the 2026 grid as a provisional roster; the countdown then
+  disappears and the homepage shows round 1. Known limits of what that loads: the roster is the 2026 grid
+  (moves and rookies missing until Sync Drivers is run after the first 2027 practice); circuit and
+  country names are OpenF1's short ones until Jolpi has the season; session times can still move; the
+  race weekend preview mail and the Races page session list still read the calendar from Jolpi.
 - Database backups are on the same disk as the database: they cover a mistake or a bad deploy, not a
   dead disk or a lost Pi. Avatar files (`backend/uploads`) are not in them. A failed backup shows in
   the repair skill's health check; nothing mails the owner about it.
@@ -746,3 +760,4 @@ Why: <two or three lines, sources named>
 | 2026-12-08 | The database is backed up every night at 03:30 on the Pi; the newest 30 copies are kept | The only backup was one made by hand in October; the owner asked for a nightly one |
 | 2026-12-10 | A countdown to the next season's first race (Bahrain, 14 March 2027) shows between seasons, read from OpenF1 and never stored | The owner asked for a countdown to next season; the dates are public but Jolpi had no 2027 races, so our own calendar could not supply them |
 | 2026-12-10 | Design review: page titles in Bebas Neue through one `PageTitle`; text of at least 11 px; tap targets of 40 px; no emoji markers; Stats cards in the yellow-bar pattern; a prediction screen shows when it locks; every menu destination has its own icon | A review of the whole site on desktop and phones found these as inconsistent with the brand rules in section 5 |
+| 2026-12-10 | The Pitlane loads a season's calendar and drivers from OpenF1 when Jolpi has none yet; the drivers are the previous season's grid, marked provisional, until the first session of the season has run; no emoji in the Pitlane (the checkered flag icon replaces the flag) | The owner asked to load the 2027 calendar and drivers from OpenF1. OpenF1 has all 24 rounds but no 2027 entry list, and Jolpi had neither |

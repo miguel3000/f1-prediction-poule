@@ -5,6 +5,7 @@ import { AuthContext } from '../context/AuthContext';
 import ResultsCheckPanel from '../components/ResultsCheckPanel';
 import { useSeason } from '../context/SeasonContext';
 import PageTitle from '../components/PageTitle';
+import { CheckeredFlagIcon } from '../components/icons';
 
 interface User {
   id: number;
@@ -690,16 +691,20 @@ const Admin = () => {
       : type === 'qualifying'
       ? 'Fetching qualifying results from Jolpi…'
       : type === 'calendar'
-      ? 'Fetching race calendar from Jolpi…'
+      ? 'Fetching race calendar…'
+      : type === 'drivers'
+      ? 'Fetching drivers…'
       : 'Driver standings sync started…');
 
+    let serverMessage: string | undefined;
     try {
       const response = await api.post(endpoint, {});
+      serverMessage = response.data?.message;
       if (type === 'qualifying') {
         setSyncStatus(prev => ({ ...prev, qualifying: 'success' }));
         const data = response.data;
         const gridPreview = data.grid?.slice(0, 5).join(' · ') || '';
-        setSyncMessage(`✅ ${data.message}${gridPreview ? `\n${gridPreview}${data.grid?.length > 5 ? ` …+${data.grid.length - 5} more` : ''}` : ''}`);
+        setSyncMessage(`✓ ${data.message}${gridPreview ? `\n${gridPreview}${data.grid?.length > 5 ? ` …+${data.grid.length - 5} more` : ''}` : ''}`);
         setTimeout(() => {
           setSyncStatus(prev => ({ ...prev, qualifying: 'idle' }));
           setSyncMessage(null);
@@ -715,15 +720,16 @@ const Admin = () => {
     if (type !== 'results') {
       // Driver standings / drivers / calendar sync: show simple success after a short wait
       setSyncStatus(prev => ({ ...prev, [type]: 'success' }));
+      // Drivers and calendar say which source they used, and whether the list is provisional
       setSyncMessage(type === 'drivers'
-        ? 'Driver sync complete — headshots updated. Run Sync Standings to refresh points.'
+        ? `${serverMessage ?? 'Driver sync complete — headshots updated.'} Run Sync Standings to refresh points.`
         : type === 'calendar'
-        ? 'Calendar synced — race dates and qualifying times refreshed from Jolpi.'
+        ? serverMessage ?? 'Calendar synced — race dates and qualifying times refreshed.'
         : 'Driver standings sync started — check server logs for completion.');
       setTimeout(() => {
         setSyncStatus(prev => ({ ...prev, [type]: 'idle' }));
         setSyncMessage(null);
-      }, 8000);
+      }, type === 'drivers' || type === 'calendar' ? 20000 : 8000);
       return;
     }
 
@@ -1126,7 +1132,7 @@ const Admin = () => {
           <div className="bg-f1-neutral-800 p-5">
             <h3 className="font-bold text-purple-400 mb-2">Sync Drivers & Headshots</h3>
             <p className="text-sm text-white mb-4">
-              Fetch driver list from OpenF1 API and store headshot URLs for circular avatars on the prediction page.
+              Load the drivers of the chosen season from OpenF1, with their headshots. OpenF1 has no entry list for a season until its first session has run: before that the previous season's drivers are carried over as a provisional roster, so run this again after the first practice.
             </p>
             <button
               onClick={() => handleSync('drivers')}
@@ -1156,7 +1162,7 @@ const Admin = () => {
           <div className="bg-f1-neutral-800 p-5">
             <h3 className="font-bold text-f1-yellow-400 mb-2">Sync Race Calendar</h3>
             <p className="text-sm text-white mb-4">
-              Re-fetch race dates and qualifying times from Jolpi. Run this whenever F1 changes a race weekend's schedule — dates don't refresh on their own otherwise.
+              Re-fetch race dates and qualifying times from Jolpi. Run this whenever F1 changes a race weekend's schedule — dates don't refresh on their own otherwise. For a season Jolpi has not published yet, OpenF1's calendar is loaded instead; run it again once Jolpi has the season.
             </p>
             <button
               onClick={() => handleSync('calendar')}
@@ -1214,7 +1220,7 @@ const Admin = () => {
 
           {/* Sync Qualifying Results */}
           <div className="bg-f1-neutral-800 p-5 border border-yellow-500/30">
-            <h3 className="font-bold text-yellow-400 mb-2">🏁 Sync Qualifying Results</h3>
+            <h3 className="font-bold text-yellow-400 mb-2 flex items-center gap-2"><CheckeredFlagIcon className="w-5 h-5" />Sync Qualifying Results</h3>
             <p className="text-sm text-white mb-4">
               Manually fetch the latest qualifying grid from Jolpi. Use this right after qualifying ends — bypasses the 2-hour cron delay and clears cache.
             </p>
@@ -1251,7 +1257,7 @@ const Admin = () => {
                   Fetching qualifying…
                 </span>
               ) : syncStatus.qualifying === 'success' ? (
-                '✅ Done!'
+                '✓ Done'
               ) : (
                 forceResync ? 'Force Re-sync Qualifying' : 'Sync Qualifying Results'
               )}
@@ -1376,7 +1382,7 @@ const Admin = () => {
                     <ul className="space-y-1 font-mono text-xs">
                       {diagnosis.apiTests.map((t, i) => (
                         <li key={i} className={t.status === 'available' ? 'text-green-400' : t.status === 'error' ? 'text-red-400' : 'text-yellow-400'}>
-                          • {t.race} ({t.type}): {t.status === 'available' ? `✓ ${t.apiReturned} results` : t.status === 'no_data' ? '⚠ no data yet' : `✗ ${t.error}`}
+                          • {t.race} ({t.type}): {t.status === 'available' ? `✓ ${t.apiReturned} results` : t.status === 'no_data' ? 'no data yet' : `✗ ${t.error}`}
                         </li>
                       ))}
                     </ul>
