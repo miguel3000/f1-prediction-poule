@@ -233,8 +233,12 @@ const EMAIL_TYPES = [
 const Admin = () => {
   const { user } = useContext(AuthContext);
   const { active: activeSeason, ready: seasonReady } = useSeason();
-  // The season the calendar and driver syncs load: this year unless a new season is loaded early.
-  const [loadSeason, setLoadSeason] = useState(String(new Date().getFullYear()));
+  // The season the calendar and driver syncs load: this year, or next year once its calendar is
+  // out. A list, not a free number: the server quietly falls back to this year for a year it does
+  // not accept, so a typo would load the wrong season without saying so.
+  const thisYear = new Date().getFullYear();
+  const loadableSeasons = [thisYear, thisYear + 1];
+  const [loadSeason, setLoadSeason] = useState(String(thisYear));
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -1098,15 +1102,16 @@ const Admin = () => {
 
         <div className="flex flex-wrap items-center gap-3 mb-4 text-sm text-white">
           <label htmlFor="load-season">Season for Sync Drivers and Sync Race Calendar</label>
-          <input
+          <select
             id="load-season"
-            type="number"
-            min={2020}
-            max={new Date().getFullYear() + 1}
             value={loadSeason}
             onChange={(e) => setLoadSeason(e.target.value)}
             className="w-24 bg-f1-neutral-800 border border-f1-neutral-700 px-3 py-2 text-white focus:border-f1-yellow-500 focus:outline-none"
-          />
+          >
+            {loadableSeasons.map((year) => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
         </div>
 
         {syncMessage && (
