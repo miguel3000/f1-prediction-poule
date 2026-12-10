@@ -7,6 +7,7 @@ import { formatNLDay, formatNLTime, formatNLDayTime } from '../utils/dateTime';
 import { useLang, TranslationKey } from '../i18n/LanguageContext';
 import { useSeason } from '../context/SeasonContext';
 import SeasonPicker from '../components/SeasonPicker';
+import PageTitle from '../components/PageTitle';
 
 interface Race {
   id: number;
@@ -140,9 +141,9 @@ const RaceOverview = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-2 text-center text-f1-yellow-500">
+      <PageTitle className="mb-2 text-center">
         {t('races.title', { year: season })}
-      </h1>
+      </PageTitle>
       <SeasonPicker />
       <p className="text-center text-white text-xs mb-8">{t('races.timesNote')}</p>
 
@@ -210,18 +211,18 @@ const RaceOverview = () => {
                   <h3 className="font-f1 font-bold text-xl uppercase tracking-wide leading-tight break-words min-w-0">
                     {race.race_name}
                   </h3>
-                  <span className={`text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${getStatusColor(race.status)}`}>
+                  <span className={`text-[11px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${getStatusColor(race.status)}`}>
                     {t(`status.${race.status}` as TranslationKey)}
                   </span>
                 </div>
-                <p className="text-[10px] text-white/70 uppercase tracking-wide truncate">
+                <p className="text-[11px] text-white/70 uppercase tracking-wide truncate">
                   {race.circuit_name} &middot; {race.country}
                 </p>
 
                 <div className="mt-2 pt-2 border-t border-white/20 space-y-0.5">
                   {isSprint(race) ? (
                     <p className="flex items-center justify-between text-sm">
-                      <span className="text-[10px] px-1.5 py-0.5 bg-f1-yellow-500 text-black font-bold uppercase tracking-wider">{t('races.sprint')}</span>
+                      <span className="text-[11px] px-1.5 py-0.5 bg-f1-yellow-500 text-black font-bold uppercase tracking-wider">{t('races.sprint')}</span>
                       <span className="font-f1-badge text-xs">{formatNLDayTime(race.race_date, locale)}</span>
                     </p>
                   ) : weekends[race.round]?.length ? (
@@ -230,12 +231,12 @@ const RaceOverview = () => {
                     <>
                       {race.qualifying_date && (
                         <p className="flex items-center justify-between text-sm">
-                          <span className="text-[10px] text-white/70 uppercase tracking-wider">{t('races.qualifying')}</span>
+                          <span className="text-[11px] text-white/70 uppercase tracking-wider">{t('races.qualifying')}</span>
                           <span className="font-f1-badge text-xs">{formatNLDayTime(race.qualifying_date, locale)}</span>
                         </p>
                       )}
                       <p className="flex items-center justify-between text-sm">
-                        <span className="text-[10px] text-white/70 uppercase tracking-wider">{t('races.raceStart')}</span>
+                        <span className="text-[11px] text-white/70 uppercase tracking-wider">{t('races.raceStart')}</span>
                         <span className="font-f1-badge text-xs text-f1-yellow-400">{formatNLDayTime(race.race_date, locale)}</span>
                       </p>
                     </>
@@ -324,11 +325,11 @@ const RaceOverview = () => {
                         <div className={`flex-1 min-w-0 flex items-center justify-between gap-3 px-4 py-2 text-white ${i % 2 === 0 ? 'bg-f1-blue' : 'bg-f1-blue-dark'}`}>
                           <div className="min-w-0">
                             <p className="font-f1 font-bold uppercase tracking-wide truncate">{result.driver_name}</p>
-                            <p className="text-[10px] text-white/70 uppercase tracking-wide truncate">{result.team}</p>
+                            <p className="text-[11px] text-white/70 uppercase tracking-wide truncate">{result.team}</p>
                           </div>
                           <div className="text-right flex-shrink-0">
                             <p className="font-bold text-sm text-f1-yellow-400">{result.points} {t('races.pts')}</p>
-                            <p className="text-[10px] text-white/70">{result.status}</p>
+                            <p className="text-[11px] text-white/70">{result.status}</p>
                           </div>
                         </div>
                       </div>

@@ -4,6 +4,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
 import LogoMark from '../components/LogoMark';
 import { getMyGroups, joinGroup, previewInvite } from '../services/api';
+import PageTitle from '../components/PageTitle';
 
 type Preview = { state: 'loading' } | { state: 'invalid' } | { state: 'ok'; name: string };
 
@@ -72,7 +73,7 @@ const JoinGroup = () => {
       <div className="max-w-md mx-auto mt-16">
         <LogoMark className="h-12 w-auto mx-auto mb-8" />
         <div className="card-f1 p-8 text-center">
-          <h1 className="text-2xl font-bold text-f1-yellow-500 mb-3">{t('groups.join.invalidTitle')}</h1>
+          <PageTitle size="md" className="mb-3">{t('groups.join.invalidTitle')}</PageTitle>
           <p className="text-white mb-6">{t('groups.join.invalidText')}</p>
           <Link to="/" className="btn-f1-primary inline-block">{t('groups.join.home')}</Link>
         </div>
@@ -88,7 +89,7 @@ const JoinGroup = () => {
       <div className="card-f1 p-8 shadow-card-hover">
         {!signedIn ? (
           <>
-            <h1 className="text-3xl font-bold text-center mb-3 text-f1-yellow-500 break-words">{preview.name}</h1>
+            <PageTitle size="md" className="text-center mb-3 break-words">{preview.name}</PageTitle>
             <p className="text-white text-center mb-6">{t('groups.join.loggedOutIntro', { group: preview.name })}</p>
             <div className="space-y-3">
               <Link to={authLink()} className="btn-f1-primary block text-center">{t('groups.join.register')}</Link>
@@ -97,18 +98,18 @@ const JoinGroup = () => {
           </>
         ) : memberGroupId !== null ? (
           <>
-            <h1 className="text-2xl font-bold text-center mb-6 text-f1-yellow-500 break-words">
+            <PageTitle size="md" className="text-center mb-6 break-words">
               {t('groups.join.already', { group: preview.name })}
-            </h1>
+            </PageTitle>
             <Link to={`/leaderboard?poule=${memberGroupId}`} className="btn-f1-primary block text-center">
               {t('groups.viewStandings')}
             </Link>
           </>
         ) : (
           <>
-            <h1 className="text-2xl font-bold text-center mb-6 text-f1-yellow-500 break-words">
+            <PageTitle size="md" className="text-center mb-6 break-words">
               {t('groups.join.title', { group: preview.name })}
-            </h1>
+            </PageTitle>
             <label htmlFor="join-plays-in-main" className="flex items-start gap-3 text-sm font-semibold cursor-pointer">
               <input
                 id="join-plays-in-main"

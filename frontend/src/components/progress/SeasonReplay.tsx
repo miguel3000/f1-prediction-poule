@@ -111,7 +111,7 @@ const SeasonReplay = ({ races, users, meId }: Props) => {
           <button
             type="button"
             onClick={play}
-            className="shrink-0 px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-f1-yellow-500 text-black"
+            className="shrink-0 px-3 h-10 text-xs font-bold uppercase tracking-wider bg-f1-yellow-500 text-black"
           >
             {playing ? t('lb.replay.pause') : t('lb.replay.play')}
           </button>

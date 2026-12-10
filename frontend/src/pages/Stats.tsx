@@ -15,6 +15,7 @@ import SegmentedTabs from '../components/SegmentedTabs';
 import { useLang } from '../i18n/LanguageContext';
 import { useSeason } from '../context/SeasonContext';
 import SeasonPicker from '../components/SeasonPicker';
+import PageTitle from '../components/PageTitle';
 
 interface Race {
   id: number;
@@ -119,22 +120,20 @@ const DriverChip = ({ name, team, count, suffix = '' }: {
 };
 
 // ── Stat card wrapper ─────────────────────────────────────────────────────────
-const StatCard = ({ emoji, title, children, isEmpty }: {
-  emoji: string; title: string; children: React.ReactNode; isEmpty?: boolean;
+const StatCard = ({ title, children, isEmpty }: {
+  title: string; children: React.ReactNode; isEmpty?: boolean;
 }) => {
   const { t } = useLang();
+  // Same card as the season awards: a yellow title bar over a dark body.
   return (
-  <div className="card-f1 p-0 overflow-hidden">
-    <div className="px-4 py-3 bg-f1-neutral-850 border-b border-f1-neutral-800 flex items-center gap-2">
-      <span className="text-lg">{emoji}</span>
-      <h3 className="font-bold text-sm text-white uppercase tracking-widest">{title}</h3>
+    <div className="bg-f1-neutral-900">
+      <h3 className="bg-f1-yellow-500 text-black font-f1 font-black text-lg uppercase tracking-wide px-4 py-2">{title}</h3>
+      <div className="p-4">
+        {isEmpty
+          ? <p className="text-white text-sm text-center py-2">{t('stats.noData')}</p>
+          : children}
+      </div>
     </div>
-    <div className="p-4">
-      {isEmpty
-        ? <p className="text-white text-sm text-center py-2">{t('stats.noData')}</p>
-        : children}
-    </div>
-  </div>
   );
 };
 
@@ -290,9 +289,9 @@ const Stats = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-8 text-center text-f1-yellow-500">
+      <PageTitle className="mb-8 text-center">
         {t('stats.title', { year: season })}
-      </h1>
+      </PageTitle>
       <SeasonPicker />
 
       {/* Season Summary */}
@@ -337,7 +336,7 @@ const Stats = () => {
           {/* Poule stats: prediction accuracy */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 
-            <StatCard emoji="🔮" title={t('stats.crystalBall')}
+            <StatCard title={t('stats.crystalBall')}
               isEmpty={funStats.crystalBall.length === 0}>
               <div className="space-y-2">
                 {funStats.crystalBall.map((u, i) => (
@@ -354,7 +353,7 @@ const Stats = () => {
               </div>
             </StatCard>
 
-            <StatCard emoji="📈" title={t('stats.consistent')}
+            <StatCard title={t('stats.consistent')}
               isEmpty={funStats.consistency.length === 0}>
               <div className="space-y-2">
                 {funStats.consistency.map((u, i) => (
@@ -377,7 +376,7 @@ const Stats = () => {
 
           {/* Poule stats: fan favorite & biggest upset */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <StatCard emoji="❤️" title={t('stats.fanFavorite')}
+            <StatCard title={t('stats.fanFavorite')}
               isEmpty={funStats.predictedWinners.length === 0}>
               <div className="space-y-2">
                 {funStats.predictedWinners.slice(0, 3).map((d) => (
@@ -390,7 +389,7 @@ const Stats = () => {
               </div>
             </StatCard>
 
-            <StatCard emoji="😱" title={t('stats.biggestUpset')} isEmpty={!funStats.biggestUpset}>
+            <StatCard title={t('stats.biggestUpset')} isEmpty={!funStats.biggestUpset}>
               {funStats.biggestUpset && (() => {
                 const upset = funStats.biggestUpset!;
                 const tc = getTeamColor(upset.winner_team);
@@ -502,11 +501,11 @@ const Stats = () => {
                               {result.position}
                             </span>
                             <div className="flex-1 min-w-0 bg-f1-blue flex flex-col justify-center px-3 py-2">
-                              <span className="font-f1-badge text-f1-yellow-400 text-[10px]">#{result.driverNumber}</span>
+                              <span className="font-f1-badge text-f1-yellow-400 text-[11px]">#{result.driverNumber}</span>
                               <p className="font-f1 font-bold text-white text-base sm:text-lg uppercase tracking-wide leading-tight truncate">
                                 {result.driverName}
                               </p>
-                              <p className="text-[10px] text-white/70 uppercase tracking-wide truncate">{result.team}</p>
+                              <p className="text-[11px] text-white/70 uppercase tracking-wide truncate">{result.team}</p>
                             </div>
                           </div>
                         </td>
@@ -549,11 +548,11 @@ const Stats = () => {
                     </span>
                     <div className="flex-1 min-w-0 bg-f1-blue flex items-center justify-between gap-3 px-3 py-2">
                       <div className="min-w-0">
-                        <span className="font-f1-badge text-f1-yellow-400 text-[10px]">#{result.driverNumber}</span>
+                        <span className="font-f1-badge text-f1-yellow-400 text-[11px]">#{result.driverNumber}</span>
                         <p className="font-f1 font-bold text-white text-lg uppercase tracking-wide leading-tight truncate">
                           {result.driverName}
                         </p>
-                        <p className="text-[10px] text-white/70 uppercase tracking-wide truncate">{result.team}</p>
+                        <p className="text-[11px] text-white/70 uppercase tracking-wide truncate">{result.team}</p>
                       </div>
                       <div className="text-right shrink-0">
                         {isQualiSession ? (
@@ -570,7 +569,7 @@ const Stats = () => {
                         ) : (
                           <>
                             <p className="font-mono text-sm text-white">{result.time || t('stats.noTime')}</p>
-                            <p className="text-[10px] text-white/70">{t('stats.laps', { n: result.laps ?? 0 })}</p>
+                            <p className="text-[11px] text-white/70">{t('stats.laps', { n: result.laps ?? 0 })}</p>
                           </>
                         )}
                       </div>
@@ -587,7 +586,7 @@ const Stats = () => {
       {funStats && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
 
-          <StatCard emoji="🏆" title={t('stats.raceWins')} isEmpty={funStats.wins.length === 0}>
+          <StatCard title={t('stats.raceWins')} isEmpty={funStats.wins.length === 0}>
             <div className="space-y-2">
               {funStats.wins.map((d) => (
                 <DriverChip key={d.name} name={d.name} team={d.team}
@@ -596,7 +595,7 @@ const Stats = () => {
             </div>
           </StatCard>
 
-          <StatCard emoji="⚡" title={t('stats.polePositions')} isEmpty={funStats.poles.length === 0}>
+          <StatCard title={t('stats.polePositions')} isEmpty={funStats.poles.length === 0}>
             <div className="space-y-2">
               {funStats.poles.map((d) => (
                 <DriverChip key={d.name} name={d.name} team={d.team}
@@ -605,7 +604,7 @@ const Stats = () => {
             </div>
           </StatCard>
 
-          <StatCard emoji="⏱️" title={t('stats.fastestQuali')} isEmpty={!funStats.bestLap}>
+          <StatCard title={t('stats.fastestQuali')} isEmpty={!funStats.bestLap}>
             {funStats.bestLap && (() => {
               const tc = getTeamColor(funStats.bestLap!.team);
               return (

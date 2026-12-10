@@ -60,7 +60,7 @@ const WeekendBars = ({ sessions, showNote = true }: WeekendBarsProps) => {
           );
         })}
       </div>
-      {showNote && <p className="mt-2 text-[10px] uppercase tracking-wider text-white/60">{t('weekend.timeNote')}</p>}
+      {showNote && <p className="mt-2 text-[11px] uppercase tracking-wider text-white/60">{t('weekend.timeNote')}</p>}
     </div>
   );
 };

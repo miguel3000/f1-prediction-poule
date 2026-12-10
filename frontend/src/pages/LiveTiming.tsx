@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getLiveTiming } from '../services/api';
 import InfoBannerRows, { InfoBannerRow } from '../components/InfoBannerRows';
 import { useLang, TranslationKey } from '../i18n/LanguageContext';
+import PageTitle from '../components/PageTitle';
 
 interface DriverInfo {
   RacingNumber: string;
@@ -288,9 +289,9 @@ const LiveTiming = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-2 text-center text-f1-yellow-500">
+      <PageTitle className="mb-2 text-center">
         {t('live.title')}
-      </h1>
+      </PageTitle>
       <p className="text-center text-white text-xs mb-8">
         {t('live.subtitle')}
       </p>
@@ -312,7 +313,7 @@ const LiveTiming = () => {
             <button
               onClick={() => fetchSnapshot(true)}
               disabled={refreshing}
-              className="btn-f1-primary px-6 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-f1-primary px-6 py-3 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {refreshing ? t('live.refreshing') : t('live.refresh')}
             </button>
@@ -363,11 +364,11 @@ const LiveTiming = () => {
                         >
                           <div className="min-w-0">
                             <p className="font-bold text-white truncate">{driver?.Tla || line.RacingNumber}</p>
-                            <p className="text-[10px] text-white/70 truncate">{driver?.TeamName}</p>
+                            <p className="text-[11px] text-white/70 truncate">{driver?.TeamName}</p>
                           </div>
-                          {line.Retired && <span className="text-[10px] px-1.5 py-0.5 bg-black/30 text-white flex-shrink-0">{t('live.out')}</span>}
-                          {line.InPit && <span className="text-[10px] px-1.5 py-0.5 bg-f1-yellow-500 text-black font-bold flex-shrink-0">{t('live.pit')}</span>}
-                          {line.Stopped && !line.Retired && <span className="text-[10px] px-1.5 py-0.5 bg-black/30 text-white flex-shrink-0">{t('live.stop')}</span>}
+                          {line.Retired && <span className="text-[11px] px-1.5 py-0.5 bg-black/30 text-white flex-shrink-0">{t('live.out')}</span>}
+                          {line.InPit && <span className="text-[11px] px-1.5 py-0.5 bg-f1-yellow-500 text-black font-bold flex-shrink-0">{t('live.pit')}</span>}
+                          {line.Stopped && !line.Retired && <span className="text-[11px] px-1.5 py-0.5 bg-black/30 text-white flex-shrink-0">{t('live.stop')}</span>}
                         </div>
                       </td>
                       <td className="px-3 py-2">
@@ -408,7 +409,7 @@ const LiveTiming = () => {
           <div className="divide-y divide-f1-neutral-800">
             {recentMessages.map((m, i) => (
               <div key={i} className="px-4 py-3 flex items-start gap-3">
-                <span className="text-[10px] text-white/50 font-mono flex-shrink-0 w-16">
+                <span className="text-[11px] text-white/50 font-mono flex-shrink-0 w-16">
                   {m.Utc?.slice(11, 19) || ''}
                 </span>
                 <p className="text-sm text-white">{m.Message}</p>

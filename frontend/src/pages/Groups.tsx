@@ -8,6 +8,7 @@ import {
   getMyGroups, createGroup, renameGroup, newGroupLink, deleteGroup,
   getGroupMembers, removeGroupMember, leaveGroup,
 } from '../services/api';
+import PageTitle from '../components/PageTitle';
 
 const inviteUrl = (code: string) => `${window.location.origin}/join/${code}`;
 
@@ -137,7 +138,7 @@ const GroupCard = ({ group, onChanged }: GroupCardProps) => {
           </p>
         </div>
         {group.isOwner && (
-          <span className="text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider bg-f1-yellow-500 text-black flex-shrink-0">
+          <span className="text-[11px] px-2 py-0.5 font-bold uppercase tracking-wider bg-f1-yellow-500 text-black flex-shrink-0">
             {t('groups.owner')}
           </span>
         )}
@@ -287,7 +288,7 @@ const Groups = () => {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-2 text-center text-f1-yellow-500">{t('groups.title')}</h1>
+      <PageTitle className="mb-2 text-center">{t('groups.title')}</PageTitle>
       <p className="text-center text-white text-xs mb-8">{t('groups.intro')}</p>
 
       {loadError && (

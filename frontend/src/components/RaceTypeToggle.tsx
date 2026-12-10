@@ -26,7 +26,7 @@ const RaceTypeToggle = ({ value, onChange }: RaceTypeToggleProps) => {
   const sizeWide = 'text-lg sm:text-2xl md:text-4xl lg:text-5xl';
 
   const optionClass = (active: boolean) =>
-    `bg-transparent border-0 p-0 cursor-pointer transition-opacity truncate ${bigType} ${sizeWide} text-white ${
+    `bg-transparent border-0 px-0 py-4 -my-4 sm:py-6 sm:-my-6 cursor-pointer transition-opacity truncate ${bigType} ${sizeWide} text-white ${
       active ? 'opacity-100' : 'opacity-50 hover:opacity-75'
     }`;
 

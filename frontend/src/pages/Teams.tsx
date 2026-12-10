@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLang } from '../i18n/LanguageContext';
 import { getDriverStandings, getTeamStandings } from '../services/api';
 import { teamKey, driverKey } from '../utils/teamKey';
+import PageTitle from '../components/PageTitle';
 
 // The line-ups on this page are written by hand for one season, so its points come from that season
 // too. When a new season starts, update the line-ups below and this number together.
@@ -204,9 +205,9 @@ const Teams = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h1 className="text-4xl font-bold mb-2 text-center text-f1-yellow-500">
+      <PageTitle className="mb-2 text-center">
         {t('teams.title', { year: LINEUP_SEASON })}
-      </h1>
+      </PageTitle>
       <p className="text-center text-white mb-8">
         {t('teams.subtitle')}
       </p>

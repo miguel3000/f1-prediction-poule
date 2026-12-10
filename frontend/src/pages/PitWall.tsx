@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getMyPitwallIdeas, createPitwallIdea, deleteMyPitwallIdea } from '../services/api';
 import InfoBannerRows, { InfoBannerRow } from '../components/InfoBannerRows';
 import { useLang, TranslationKey } from '../i18n/LanguageContext';
+import PageTitle from '../components/PageTitle';
 
 interface Idea {
   id: number;
@@ -117,7 +118,7 @@ const PitWall = () => {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-2 text-center text-f1-yellow-500">{t('pw.title')}</h1>
+      <PageTitle className="mb-2 text-center">{t('pw.title')}</PageTitle>
       <p className="text-center text-white text-xs mb-8">
         {t('pw.intro')}
       </p>
@@ -211,11 +212,11 @@ const PitWall = () => {
                     {idea.kind !== 'message' && (
                       <p className="font-f1 font-bold uppercase tracking-wide text-lg leading-tight break-words">{idea.title}</p>
                     )}
-                    <p className="text-[10px] text-white/70 uppercase tracking-wide">
+                    <p className="text-[11px] text-white/70 uppercase tracking-wide">
                       {t(KIND_KEY[idea.kind])} &middot; {new Date(idea.created_at).toLocaleDateString(locale)}
                     </p>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${STATUS_CLASS[idea.status]}`}>
+                  <span className={`text-[11px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${STATUS_CLASS[idea.status]}`}>
                     {t(statusKey(idea))}
                   </span>
                 </div>

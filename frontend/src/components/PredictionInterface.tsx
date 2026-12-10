@@ -8,6 +8,9 @@ import { haptics } from '../utils/haptics';
 import { getTeamColor } from '../utils/teamColors';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
+import LockCountdown from './LockCountdown';
+import { CheckeredFlagIcon } from './icons';
+import { lockTimeOf } from '../utils/predictionLock';
 
 const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 const DndBackend = isTouchDevice() ? TouchBackend : HTML5Backend;
@@ -48,14 +51,16 @@ const lastName = (driver: Driver) => driver.name.split(' ').pop() || driver.name
 // the surname as large as the row allows. Replaces driver photos entirely.
 const DriverChip = ({ driver, big = false, trailing }: { driver: Driver; big?: boolean; trailing?: React.ReactNode }) => (
   <>
-    <div className={`${big ? 'w-11' : 'w-9'} h-full flex-shrink-0 bg-f1-yellow-500 flex items-center justify-center`}>
-      <span className={`font-f1-badge font-bold text-black tabular-nums ${big ? 'text-sm' : 'text-xs'}`}>
+    <div className={`${big ? 'w-9' : 'w-8'} h-full flex-shrink-0 bg-f1-yellow-500 flex items-center justify-center`}>
+      <span className={`font-f1-badge font-bold text-black tabular-nums ${big ? 'text-xs min-[360px]:text-sm' : 'text-[11px] min-[360px]:text-xs'}`}>
         {driver.driver_number}
       </span>
     </div>
-    <div className="flex-1 min-w-0 h-full bg-f1-blue flex items-center px-2 gap-1">
-      <span className={`flex-1 min-w-0 font-f1 font-black text-white uppercase tracking-wide truncate leading-none ${big ? 'text-lg' : 'text-sm'}`}>
-        {lastName(driver)}
+    <div className="flex-1 min-w-0 h-full bg-f1-blue flex items-center px-1.5 min-[360px]:px-2 gap-1">
+      <span className={`flex-1 min-w-0 font-f1 font-black text-white uppercase tracking-wide truncate leading-none ${big ? 'text-base sm:text-lg' : 'text-[13px] sm:text-sm'}`}>
+        {/* 3-letter code on phones narrower than 340 px, where a surname does not fit */}
+        <span className="min-[340px]:hidden">{acronym(driver)}</span>
+        <span className="hidden min-[340px]:inline">{lastName(driver)}</span>
       </span>
       {trailing}
     </div>
@@ -95,7 +100,7 @@ const QualifyingDriverCard = ({ driver, isSelected, onTap }: QualifyingDriverCar
     >
       <DriverChip driver={driver} big />
 
-      <div className="w-7 flex-shrink-0 bg-f1-neutral-850 flex items-center justify-center">
+      <div className="w-6 flex-shrink-0 bg-f1-neutral-850 flex items-center justify-center">
         {isSelected
           ? <span className="text-green-400 text-sm font-bold">✓</span>
           : <span className="text-white text-lg font-light">+</span>
@@ -155,14 +160,14 @@ const GridSlot = ({ position, driver, onDrop, onDragStart, onTap, onClear, isHel
     : 'border-dashed border-f1-neutral-700 bg-f1-neutral-900/40';
 
   return (
-    <div className="flex items-center gap-1.5 w-full">
-      <span className={`text-xs w-6 text-center tabular-nums font-black flex-shrink-0 ${posColor}`}>
+    <div className="flex items-center gap-1 w-full">
+      <span className={`text-xs w-5 text-center tabular-nums font-black flex-shrink-0 ${posColor}`}>
         {position}
       </span>
       <div
         ref={ref}
         onClick={() => onTap(position)}
-        className={`flex-1 h-11 border-l-4 flex items-stretch transition-all ${slotClass}`}
+        className={`flex-1 min-w-0 overflow-hidden h-11 border-l-4 flex items-stretch transition-all ${slotClass}`}
       >
         {driver ? (
           <DriverChip
@@ -172,14 +177,14 @@ const GridSlot = ({ position, driver, onDrop, onDragStart, onTap, onClear, isHel
                 {isHeld && <span className="text-f1-yellow-300 text-xs flex-shrink-0">↕</span>}
                 <button
                   onClick={(e) => { e.stopPropagation(); onClear(position); }}
-                  className="text-white/60 hover:text-red-300 text-xs px-1 flex-shrink-0 leading-none"
+                  className="text-white/60 hover:text-red-300 text-xs px-0.5 flex-shrink-0 leading-none"
                   aria-label={t('predict.removeAria', { name: lastName(driver), pos: position })}
                 >✕</button>
               </>
             }
           />
         ) : (
-          <span className={`m-auto text-[9px] tracking-wider uppercase ${hasHeld ? 'text-f1-yellow-600' : 'text-white'}`}>
+          <span className={`m-auto text-[11px] tracking-wider uppercase ${hasHeld ? 'text-f1-yellow-600' : 'text-white'}`}>
             {hasHeld ? t('predict.placeHere') : t('predict.empty')}
           </span>
         )}
@@ -229,8 +234,7 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
 
   const checkLockState = useCallback(() => {
     if (!raceDate) return;
-    const lockTime = new Date(new Date(raceDate).getTime() - 60_000);
-    setIsLocked(new Date() >= lockTime);
+    setIsLocked(new Date() >= lockTimeOf(raceDate));
   }, [raceDate]);
 
   useEffect(() => {
@@ -407,7 +411,7 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
       {isLocked && !lockNoticeDismissed && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-40 p-4">
           <div className="bg-f1-neutral-900 border border-f1-yellow-500/50 max-w-sm w-full p-8 text-center shadow-2xl">
-            <div className="text-4xl mb-4">🏁</div>
+            <CheckeredFlagIcon className="w-12 h-12 mx-auto mb-4 text-f1-yellow-500" />
             <h2 className="text-2xl font-black text-f1-yellow-500 mb-3 uppercase tracking-widest">{t('predict.closedTitle')}</h2>
             <p className="text-white text-sm">
               {t('predict.closedText')}
@@ -425,11 +429,13 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
 
       <div className="flex flex-col gap-3">
 
+        {raceDate && <LockCountdown raceDate={raceDate} kind="race" />}
+
         {/* Practice results — handy to check before locking in a pick */}
         {round !== undefined && (
           <Link
             to={`/stats?round=${round}`}
-            className="text-center text-xs font-bold text-f1-yellow-500 uppercase tracking-wider hover:underline"
+            className="text-center text-xs font-bold text-f1-yellow-500 uppercase tracking-wider hover:underline py-3"
           >
             {t('predict.fpLink')}
           </Link>
@@ -438,12 +444,12 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
         {/* Column headers */}
         <div className="grid grid-cols-2 gap-2 px-1">
           <div>
-            <div className="flex items-center gap-2">
-              <p className="text-[10px] font-bold text-f1-yellow-500 uppercase tracking-widest">{orderLabel}</p>
+            <div className="flex flex-wrap items-center gap-x-2">
+              <p className="text-[11px] font-bold text-f1-yellow-500 uppercase tracking-widest">{orderLabel}</p>
               {!hasQualifyingResults && (
                 <button
                   onClick={fetchData}
-                  className="text-[10px] text-white transition-colors"
+                  className="text-[11px] text-white transition-colors whitespace-nowrap py-3 -my-3"
                   title={t('predict.refreshTitle')}
                 >
                   {t('predict.refresh')}
@@ -453,7 +459,7 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
             {hasQualifyingResults && (
               <button
                 onClick={() => setShowQualiDetails(!showQualiDetails)}
-                className="text-[10px] text-green-400 flex items-center gap-1 mt-0.5"
+                className="text-[11px] text-green-400 flex items-center gap-1 mt-0.5"
               >
                 <span className="w-1.5 h-1.5 bg-green-500 inline-block" />
                 {showQualiDetails ? t('predict.hideTimes') : t('predict.lapTimes')}
@@ -461,8 +467,8 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
             )}
           </div>
           <div className="flex items-start justify-between">
-            <p className="text-[10px] font-bold text-f1-yellow-500 uppercase tracking-widest">{t('predict.yourGrid')}</p>
-            <span className="text-[10px] text-white font-bold tabular-nums">{filledCount}/10</span>
+            <p className="text-[11px] font-bold text-f1-yellow-500 uppercase tracking-widest">{t('predict.yourGrid')}</p>
+            <span className="text-[11px] text-white font-bold tabular-nums">{filledCount}/10</span>
           </div>
         </div>
 
@@ -482,7 +488,7 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
         )}
 
         {/* Hint */}
-        <p className="text-center text-[10px] text-white tracking-wider uppercase">
+        <p className="text-center text-[11px] text-white tracking-wider uppercase">
           {heldIndex !== null
             ? t('predict.hintHeld')
             : t('predict.hint')}
@@ -524,7 +530,7 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
                   }
                 />
               ) : (
-                <span className="m-auto text-white text-[9px] tracking-wider uppercase">{t('predict.hold')}</span>
+                <span className="m-auto text-white text-[11px] tracking-wider uppercase">{t('predict.hold')}</span>
               )}
             </div>
             <div className="border-t border-f1-neutral-800" />
@@ -554,7 +560,7 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
 
         {/* First retirement bonus pick */}
         <div className="bg-f1-neutral-900 border border-f1-neutral-800 px-3 py-2.5">
-          <label htmlFor="dnf-pick" className="flex items-center justify-between text-[10px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">
+          <label htmlFor="dnf-pick" className="flex items-center justify-between text-[11px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">
             <span>{t('predict.firstRetirement')}</span>
             <span className="text-white normal-case font-normal tracking-normal">{t('predict.bonus')}</span>
           </label>

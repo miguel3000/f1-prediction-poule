@@ -3,6 +3,7 @@ import { useLang } from '../i18n/LanguageContext';
 import { ordinal } from '../i18n/format';
 import Rich from '../components/Rich';
 import { MAIN_POINTS, SPRINT_POINTS } from '../data/points';
+import PageTitle from '../components/PageTitle';
 
 // Racing-themed SVG Icons
 const ClipboardIcon = () => (
@@ -69,9 +70,9 @@ const Rules = () => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-4xl font-bold mb-3 text-center text-f1-yellow-500">{t('rules.title')}</h1>
+      <PageTitle className="mb-3 text-center">{t('rules.title')}</PageTitle>
       <p className="text-center mb-8">
-        <Link to="/tutorial" className="text-f1-yellow-500 text-sm font-bold uppercase tracking-wider hover:underline">
+        <Link to="/tutorial" className="inline-block py-3 text-f1-yellow-500 text-sm font-bold uppercase tracking-wider hover:underline">
           {t('tutorial.link')}
         </Link>
       </p>
@@ -177,7 +178,7 @@ const Rules = () => {
         </section>
 
         <section className="bg-gray-800 p-6">
-          <h2 className="text-2xl font-bold mb-4 text-f1-yellow-500"><span className="inline-block mr-2">🏃</span>{t('rules.sprint.title')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-f1-yellow-500">{t('rules.sprint.title')}</h2>
           <p className="mb-4"><Rich text={t('rules.sprint.intro')} /></p>
 
           <div className="bg-f1-yellow-900/20 border border-f1-yellow-500/50 p-4 mb-4">

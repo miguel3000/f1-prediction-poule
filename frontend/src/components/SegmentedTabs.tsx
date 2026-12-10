@@ -18,7 +18,7 @@ function SegmentedTabs<T extends string>({ options, value, onChange, scrollable 
         <button
           key={opt.value}
           onClick={() => onChange(opt.value)}
-          className={`flex-shrink-0 ${scrollable ? 'snap-start' : 'flex-1'} px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-150 ${
+          className={`flex-shrink-0 ${scrollable ? 'snap-start' : 'flex-1'} min-h-10 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-150 ${
             value === opt.value
               ? 'bg-f1-yellow-500 text-black'
               : 'text-white hover:bg-f1-neutral-800'

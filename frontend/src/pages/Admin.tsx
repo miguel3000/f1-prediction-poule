@@ -4,6 +4,7 @@ import { getRaces, getNextRace } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import ResultsCheckPanel from '../components/ResultsCheckPanel';
 import { useSeason } from '../context/SeasonContext';
+import PageTitle from '../components/PageTitle';
 
 interface User {
   id: number;
@@ -774,9 +775,9 @@ const Admin = () => {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="card-f1 max-w-md w-full text-center">
-          <h1 className="text-3xl font-bold mb-4 text-f1-yellow-500">
+          <PageTitle size="md" className="mb-4">
             Not authorized
-          </h1>
+          </PageTitle>
           <p className="text-white">
             Your account doesn't have Pitlane access.
           </p>
@@ -788,9 +789,9 @@ const Admin = () => {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl md:text-display-xl font-bold text-f1-yellow-500">
+        <PageTitle>
           Admin Panel
-        </h1>
+        </PageTitle>
       </div>
 
       {error && (
@@ -1595,12 +1596,12 @@ const Admin = () => {
                       {idea.kind !== 'message' && (
                         <p className="font-f1 font-bold uppercase tracking-wide text-lg leading-tight break-words">{idea.title}</p>
                       )}
-                      <p className="text-[10px] text-white/70 uppercase tracking-wide">
+                      <p className="text-[11px] text-white/70 uppercase tracking-wide">
                         {idea.nickname} &middot; {idea.kind} &middot; {new Date(idea.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${
+                      className={`text-[11px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${
                         idea.status === 'pending'
                           ? 'bg-f1-yellow-500 text-black'
                           : idea.status === 'approved' || idea.status === 'handled'
@@ -1707,14 +1708,14 @@ const Admin = () => {
               const isFlag = d.severity === 'flag';
               return (
                 <div key={d.id} className={`flex items-stretch ${i % 2 === 0 ? 'bg-f1-blue' : 'bg-f1-blue-dark'} ${isFlag ? '' : 'opacity-70'}`}>
-                  <span className={`w-14 shrink-0 flex items-center justify-center text-[10px] font-bold uppercase tracking-wider ${isFlag ? 'bg-f1-yellow-500 text-black' : 'bg-black/30 text-white/70'}`}>
+                  <span className={`w-14 shrink-0 flex items-center justify-center text-[11px] font-bold uppercase tracking-wider ${isFlag ? 'bg-f1-yellow-500 text-black' : 'bg-black/30 text-white/70'}`}>
                     {isFlag ? 'Flag' : d.status === 'skipped' ? 'Skipped' : d.status === 'failed' ? 'Retry' : 'Seen'}
                   </span>
                   <div className="flex-1 min-w-0 px-4 py-2 text-white">
                     <p className={`leading-tight break-words ${isFlag ? 'font-f1 font-bold uppercase tracking-wide' : 'text-sm'}`}>
                       {d.summary || d.title}
                     </p>
-                    <p className="text-[10px] text-white/70 uppercase tracking-wide break-words">
+                    <p className="text-[11px] text-white/70 uppercase tracking-wide break-words">
                       {d.summary ? `${d.title} \u00b7 ` : ''}
                       {new Date(d.publishedAt).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       {isFlag ? (d.emailed ? ' \u00b7 emailed' : ' \u00b7 not emailed yet') : ''}
@@ -1762,7 +1763,7 @@ const Admin = () => {
         {racePreview && (
           <div className="space-y-2">
             <div className="flex items-stretch bg-f1-blue">
-              <span className={`w-20 shrink-0 flex items-center justify-center text-[10px] font-bold uppercase tracking-wider ${racePreview.autoOn ? 'bg-f1-blue-dark text-white' : 'bg-f1-yellow-500 text-black'}`}>
+              <span className={`w-20 shrink-0 flex items-center justify-center text-[11px] font-bold uppercase tracking-wider ${racePreview.autoOn ? 'bg-f1-blue-dark text-white' : 'bg-f1-yellow-500 text-black'}`}>
                 {racePreview.autoOn ? 'On' : 'Off'}
               </span>
               <p className="flex-1 min-w-0 px-4 py-2 text-sm text-white">
@@ -1772,7 +1773,7 @@ const Admin = () => {
               </p>
             </div>
             <div className="flex items-stretch bg-f1-blue-dark">
-              <span className="w-20 shrink-0 flex items-center justify-center text-[10px] font-bold uppercase tracking-wider bg-black/30 text-white/70">Due</span>
+              <span className="w-20 shrink-0 flex items-center justify-center text-[11px] font-bold uppercase tracking-wider bg-black/30 text-white/70">Due</span>
               <p className="flex-1 min-w-0 px-4 py-2 text-sm text-white">
                 {racePreview.problem
                   ? `Could not work out the weekend: ${racePreview.problem}`
@@ -1853,7 +1854,7 @@ const Admin = () => {
               >
                 <div className="min-w-0">
                   <p className="font-f1 font-bold uppercase tracking-wide leading-tight break-words">{e.driverName}</p>
-                  <p className="text-[10px] text-white/70 uppercase tracking-wide">
+                  <p className="text-[11px] text-white/70 uppercase tracking-wide">
                     {notRacing.weekends.find((w) => w.round === e.round)?.name ?? `Round ${e.round}`}
                     {e.replacedByName ? ` \u00b7 stand-in: ${e.replacedByName}` : ''}
                   </p>
@@ -1893,7 +1894,7 @@ const Admin = () => {
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="min-w-0">
                     <p className="font-f1 font-bold uppercase tracking-wide leading-tight break-words">{group.name}</p>
-                    <p className="text-[10px] text-white/70 uppercase tracking-wide">
+                    <p className="text-[11px] text-white/70 uppercase tracking-wide">
                       {group.members.length} {group.members.length === 1 ? 'member' : 'members'}
                       {' \u00b7 '}
                       {group.ownerNickname ? (
@@ -1986,13 +1987,13 @@ const Admin = () => {
                     <p className="font-f1 font-bold uppercase tracking-wide leading-tight break-words">
                       {EMAIL_KIND_LABEL[row.kind]}{row.nickname ? ` \u2014 ${row.nickname}` : ''}
                     </p>
-                    <p className="text-[10px] text-white/70 uppercase tracking-wide">
+                    <p className="text-[11px] text-white/70 uppercase tracking-wide">
                       {new Date(row.created_at).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' })}
                       {row.attempts > 1 ? ` \u00b7 ${row.attempts} attempts` : ''}
                     </p>
                   </div>
                   <span
-                    className={`text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${
+                    className={`text-[11px] px-2 py-0.5 font-bold uppercase tracking-wider flex-shrink-0 ${
                       row.status === 'sent'
                         ? 'bg-white text-f1-blue-dark'
                         : row.status === 'failed'
@@ -2201,7 +2202,7 @@ const Admin = () => {
               <div key={source.name} className={`px-4 py-3 text-white ${i % 2 === 0 ? 'bg-f1-blue' : 'bg-f1-blue-dark'}`}>
                 <div className="flex flex-wrap items-baseline gap-x-3">
                   <span className="font-medium">{source.name}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-black/30 px-2 py-0.5">{source.kind}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider bg-black/30 px-2 py-0.5">{source.kind}</span>
                 </div>
                 {source.addresses.map(address => (
                   <p key={address} className="text-xs font-mono break-all text-white/80 mt-1">{address}</p>

@@ -4,7 +4,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
 import { getSeasonShowcase } from '../services/api';
 import {
-  RacingFlagIcon, CheckeredFlagIcon, HelmetIcon, TeamIcon, TrophyIcon,
+  HomeIcon, CheckeredFlagIcon, HelmetIcon, TeamIcon, CarIcon, RecapIcon, TrophyIcon,
   PredictionIcon, ChartIcon, NewsIcon, LiveIcon, PitWallIcon, ClipboardIcon, InfoIcon, ShieldIcon, WrenchIcon, BookIcon, HelpIcon,
 } from './icons';
 
@@ -45,16 +45,16 @@ const Navigation = ({ isOpen, onClose }: NavigationProps) => {
   }, [isOpen, user]);
 
   const menuItems = [
-    { path: '/', label: t('nav.home'), icon: <RacingFlagIcon /> },
+    { path: '/', label: t('nav.home'), icon: <HomeIcon /> },
   ];
   if (user && recapSeason !== null) {
-    menuItems.push({ path: `/recap/${recapSeason}`, label: t('recap.yourRecap', { season: recapSeason }), icon: <TrophyIcon /> });
+    menuItems.push({ path: `/recap/${recapSeason}`, label: t('recap.yourRecap', { season: recapSeason }), icon: <RecapIcon /> });
   }
   if (user) {
     menuItems.push(
       { path: '/races',       label: t('nav.raceOverview'), icon: <CheckeredFlagIcon /> },
       { path: '/drivers',     label: t('nav.drivers'),       icon: <HelmetIcon /> },
-      { path: '/teams',       label: t('nav.teams'),         icon: <TeamIcon /> },
+      { path: '/teams',       label: t('nav.teams'),         icon: <CarIcon /> },
       { path: '/leaderboard', label: t('nav.championship'),  icon: <TrophyIcon /> },
       { path: '/groups',      label: t('nav.groups'),        icon: <TeamIcon /> },
       { path: '/predictions', label: t('nav.myPredictions'), icon: <PredictionIcon /> },
@@ -102,7 +102,7 @@ const Navigation = ({ isOpen, onClose }: NavigationProps) => {
           </div>
           <button
             onClick={onClose}
-            className="text-f1-neutral-500 hover:text-f1-yellow-500 transition-colors"
+            className="p-2.5 -m-2.5 text-f1-neutral-500 hover:text-f1-yellow-500 transition-colors"
             aria-label={t('nav.closeMenu')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

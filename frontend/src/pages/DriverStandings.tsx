@@ -3,6 +3,7 @@ import { getDriverStandings } from '../services/api';
 import { useLang } from '../i18n/LanguageContext';
 import { useSeason } from '../context/SeasonContext';
 import SeasonPicker from '../components/SeasonPicker';
+import PageTitle from '../components/PageTitle';
 
 interface Driver {
   id: number;
@@ -122,7 +123,7 @@ const DriverStandings = () => {
       'New Zealander': '🇳🇿',
     };
 
-    return flagMap[nationality] || '🏁';
+    return flagMap[nationality] || '';
   };
 
   if (loading) {
@@ -136,9 +137,9 @@ const DriverStandings = () => {
 
   return (
     <div>
-      <h1 className="text-4xl md:text-display-xl font-bold mb-4 text-center text-f1-yellow-500">
+      <PageTitle className="mb-4 text-center">
         {t('ds.title', { year: season })}
-      </h1>
+      </PageTitle>
       <SeasonPicker />
 
       {/* Update Information - Compact */}
@@ -178,7 +179,7 @@ const DriverStandings = () => {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-f1-badge text-f1-yellow-400 text-xs">#{driver.driver_number}</span>
-                        {driver.nationality && (
+                        {getFlagEmoji(driver.nationality) && (
                           <span className="text-xs">{getFlagEmoji(driver.nationality)}</span>
                         )}
                       </div>
@@ -186,7 +187,7 @@ const DriverStandings = () => {
                         {driver.name}
                       </h3>
                       <p className="text-xs text-white/70 uppercase tracking-wide truncate">{driver.team}</p>
-                      <p className="text-[10px] text-white/70 uppercase tracking-wider mt-0.5">
+                      <p className="text-[11px] text-white/70 uppercase tracking-wider mt-0.5">
                         {t('ds.wins')} <span className="font-f1-badge text-white">{driver.wins ?? 0}</span>
                         <span className="mx-2">&middot;</span>
                         {t('ds.podiums')} <span className="font-f1-badge text-white">{driver.podiums ?? 0}</span>
@@ -195,7 +196,7 @@ const DriverStandings = () => {
 
                     <div className="text-right shrink-0">
                       <p className="text-2xl sm:text-3xl font-f1-badge font-bold text-f1-yellow-400">{driver.total_points}</p>
-                      <p className="text-[10px] text-white/70 uppercase tracking-widest">{t('ds.points')}</p>
+                      <p className="text-[11px] text-white/70 uppercase tracking-widest">{t('ds.points')}</p>
                     </div>
                   </div>
                 </div>

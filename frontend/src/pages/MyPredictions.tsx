@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getUserPredictions, getUserSprintPredictions } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
+import PageTitle from '../components/PageTitle';
 
 interface Driver {
   id: number;
@@ -78,7 +79,7 @@ const MyPredictions = () => {
     return (
       <div className="text-center py-16">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold mb-4 text-f1-yellow-500">{t('mypred.title')}</h1>
+          <PageTitle className="mb-4">{t('mypred.title')}</PageTitle>
           <p className="text-white mb-8 text-lg">
             {t('mypred.loginPrompt')}
           </p>
@@ -123,7 +124,7 @@ const MyPredictions = () => {
     return (
       <div className="text-center py-16">
         <div className="card-f1 p-12 max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold mb-4 text-f1-yellow-500">{t('mypred.title')}</h1>
+          <PageTitle className="mb-4">{t('mypred.title')}</PageTitle>
           <p className="text-white mb-8 text-lg">
             {t('mypred.none')}
           </p>
@@ -164,9 +165,9 @@ const MyPredictions = () => {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-4xl md:text-display-xl font-bold text-f1-yellow-500">
+        <PageTitle>
           {t('mypred.title')}
-        </h1>
+        </PageTitle>
       </div>
 
       <div className="space-y-6">

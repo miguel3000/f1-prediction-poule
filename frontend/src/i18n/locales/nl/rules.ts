@@ -24,7 +24,7 @@ export const rules: Record<keyof typeof en_rules, string> = {
   'rules.miss.text': 'Finisht een coureur **meer dan één positie** van je voorspelling, of helemaal buiten de top 10 → **0 punten**.',
   'rules.miss.example': 'Voorspel VER P1, finisht P5 → **0 ptn**',
   'rules.note': '**Let op:** de punten hangen af van de positie die je voorspelde, niet van waar de coureur uiteindelijk finisht. P1 goed voorspellen is meer waard dan P10 goed voorspellen.',
-  'rules.dnf.title': '⚠ Bonus: eerste uitvaller (+25 ptn)',
+  'rules.dnf.title': 'Bonus: eerste uitvaller (+25 ptn)',
   'rules.dnf.text': 'Bij elke voorspelling voor de hoofdrace kies je ook welke coureur volgens jou als **eerste uitvalt** in de race. Zit je goed, dan krijg je een vaste **25 bonuspunten** bovenop je positiescore. Deze keuze is **verplicht** om een hoofdrace-voorspelling in te dienen; voor sprints is er geen keuze.',
   'rules.dnfdns.title': 'DNF en DNS: wat betekenen ze?',
   'rules.dnfdns.dnf': '**DNF (niet gefinisht):** de coureur stond aan de start maar haalde de finish niet, bijvoorbeeld door een crash of pech. Een DNF is een uitvaller. Van alle uitvallers telt de coureur met de minste afgelegde ronden als **eerste uitvaller**.',
@@ -66,7 +66,7 @@ export const rules: Record<keyof typeof en_rules, string> = {
   'rules.stage2.text': '24 uur na de race worden de definitieve punten berekend. Zo is er tijd om diskwalificaties, tijdstraffen of onderzoeken na de race af te handelen. Verandert er iets aan je punten, dan krijg je een bijgewerkte e-mail.',
   'rules.stages.note': '**Let op:** je positie in het klassement kan veranderen na de definitieve uitslag van 24 uur als er diskwalificaties of straffen worden toegepast.',
   'rules.questions.title': 'Vragen?',
-  'rules.questions.text': 'Heb je vragen over de regels of over hoe het spel werkt? Neem gerust contact op met de beheerder. Veel succes en moge de beste voorspeller winnen! 🏎️',
+  'rules.questions.text': 'Heb je vragen over de regels of over hoe het spel werkt? Neem gerust contact op met de beheerder. Veel succes en moge de beste voorspeller winnen!',
   'rules.fair.title': 'Fair play',
   'rules.fair.text': 'Voorspellingen sluiten automatisch 1 minuut voor de start van een race of sprint, en die sluiting is voor elke speler hetzelfde. Daarna kan er niets meer worden aangepast. Lijkt een sluitingstijd ooit niet te kloppen, of valt je iets anders op? Laat het de beheerder weten, dan wordt het opgelost. We rekenen erop dat iedereen eerlijk speelt.',
 };

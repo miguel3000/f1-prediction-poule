@@ -22,7 +22,7 @@ export const rules = {
   'rules.miss.text': 'If a driver finishes **more than one position** away from your prediction, or outside the top 10 entirely → **0 points**.',
   'rules.miss.example': 'Predict VER P1, finishes P5 → **0 pts**',
   'rules.note': '**Note:** Points are based on the position you predicted, not where the driver actually finishes. Predicting P1 correctly is worth more than predicting P10 correctly.',
-  'rules.dnf.title': '⚠ Bonus: First Retirement (+25 pts)',
+  'rules.dnf.title': 'Bonus: First Retirement (+25 pts)',
   'rules.dnf.text': 'Every main-race prediction also needs a pick for which driver you think will be the **first to retire** from the race. Get it right and you earn a flat **25 bonus points**, on top of your position score. The pick is **required** to submit a main-race prediction; sprints have no such pick.',
   'rules.dnfdns.title': 'DNF and DNS: what they mean',
   'rules.dnfdns.dnf': '**DNF (did not finish):** the driver took the start but did not reach the finish, for example after a crash or a breakdown. A DNF is a retirement. Of all the retirements, the driver who completed the fewest laps counts as the **first retirement**.',
@@ -64,7 +64,7 @@ export const rules = {
   'rules.stage2.text': '24 hours after the race, final points are calculated. This allows time for any disqualifications, time penalties, or post-race investigations to be resolved. If there are any changes that affect your points, you\'ll receive an updated email.',
   'rules.stages.note': '**Note:** Your leaderboard position may change after the 24-hour final results if disqualifications or penalties are applied.',
   'rules.questions.title': 'Questions?',
-  'rules.questions.text': 'If you have any questions about the rules or how the game works, feel free to contact the administrator. Good luck and may the best predictor win! 🏎️',
+  'rules.questions.text': 'If you have any questions about the rules or how the game works, feel free to contact the administrator. Good luck and may the best predictor win!',
   'rules.fair.title': 'Fair Play',
   'rules.fair.text': 'Predictions lock automatically 1 minute before a race or sprint starts, and that lock is the same for every player. Nothing can be changed after it. If a lock time ever looks wrong, or something else seems off, tell the admin so it can be fixed. We count on everyone playing fair.',
 };

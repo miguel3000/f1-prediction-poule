@@ -31,7 +31,7 @@ const ShareIconButton = () => {
       <button
         type="button"
         onClick={share}
-        className="p-2 transition-colors border text-f1-neutral-400 border-f1-neutral-800 hover:text-white hover:border-f1-neutral-600"
+        className="flex items-center justify-center h-10 w-9 transition-colors border text-f1-neutral-400 border-f1-neutral-800 hover:text-white hover:border-f1-neutral-600"
         aria-label={t('share.icon')}
         title={t('share.icon')}
       >

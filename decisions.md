@@ -422,7 +422,11 @@ There is deliberately no cron job and no Pitlane button.
   markers on the site (emails may use them sparingly).
 - **Type**: Bebas Neue (`font-brand`) for banners and page titles, Big Shoulders Display
   (`font-f1`) for headings and names, Saira (`font-sans`) for body text, Michroma
-  (`font-f1-badge`) for numbers and badges.
+  (`font-f1-badge`) for numbers and badges. A page title is always the `PageTitle` component
+  (Bebas Neue, yellow); never a hand-styled `h1`. Nothing is set smaller than 11 px.
+- **Icons**: every destination in the menu has its own icon (`components/icons.tsx`): house = Home,
+  checkered flag = races, car = Teams, two people = Groups, trophy = Championship, medal = Your
+  recap. Two destinations never share an icon.
 - **Prediction marks** (Rules page and player page): exact = green, one place off = our yellow with
   black text, miss = dark grey; the real result is dark blue.
 - **Patterns to reuse**: yellow number square + blue name bar; alternating blue/dark-blue rows;
@@ -434,7 +438,10 @@ There is deliberately no cron job and no Pitlane button.
   control messages, driver and race names. Dutch is informal ("je/jij"). Have a native speaker
   read longer Dutch texts; say when that has not happened.
 - **Mobile first.** Check 375 px and 320 px. The header is tight (logo, language switch, share,
-  login, menu); adding anything there means re-measuring it in Dutch, logged out.
+  login, menu); adding anything there means re-measuring it in Dutch, logged out. Buttons and
+  standalone links are at least 40 px tall (the header controls are 40 px tall and 30 to 40 px
+  wide; links inside a sentence are exempt). Hold the header to that, measured at 320 px in Dutch
+  logged out: the right edge of the login button was 304 px of 320.
 - **Menu**: How to Play and FAQ are in the main menu for everyone; Rules, About, Privacy in the
   footer list; the Pitlane for admins only. The menu button is blue with yellow stripes at the far
   left of the header (word MENU on desktop only) and the menu opens from the left.
@@ -738,3 +745,4 @@ Why: <two or three lines, sources named>
 | 2026-12-08 | Repairs from away: Claude Code on the Pi steered from the owner's phone (Remote Control), with `skills/emergency-repair` as the procedure; no Tailscale or other second way in | The owner wants to be able to fix the live site while on holiday; the Pi's address only works at home. The owner chose to skip Tailscale, so if Claude on the Pi stops answering nothing can be done from outside |
 | 2026-12-08 | The database is backed up every night at 03:30 on the Pi; the newest 30 copies are kept | The only backup was one made by hand in October; the owner asked for a nightly one |
 | 2026-12-10 | A countdown to the next season's first race (Bahrain, 14 March 2027) shows between seasons, read from OpenF1 and never stored | The owner asked for a countdown to next season; the dates are public but Jolpi had no 2027 races, so our own calendar could not supply them |
+| 2026-12-10 | Design review: page titles in Bebas Neue through one `PageTitle`; text of at least 11 px; tap targets of 40 px; no emoji markers; Stats cards in the yellow-bar pattern; a prediction screen shows when it locks; every menu destination has its own icon | A review of the whole site on desktop and phones found these as inconsistent with the brand rules in section 5 |

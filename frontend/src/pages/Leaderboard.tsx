@@ -11,6 +11,8 @@ import PouleSelector, { PouleOption } from '../components/PouleSelector';
 import PoulePredictions from '../components/PoulePredictions';
 import SeasonReplay from '../components/progress/SeasonReplay';
 import type { SeasonRace, SeasonUser } from '../components/progress/types';
+import PageTitle from '../components/PageTitle';
+import Avatar from '../components/Avatar';
 
 interface LeaderboardEntry {
   id: number;
@@ -122,7 +124,7 @@ const Leaderboard = () => {
 
   return (
     <div>
-      <h1 className="text-4xl md:text-display-xl font-bold mb-4 text-center text-f1-yellow-500">{t('lb.title')}</h1>
+      <PageTitle className="mb-4 text-center">{t('lb.title')}</PageTitle>
       <SeasonPicker />
       <div className="flex justify-center mb-8">
         <ShareButton />
@@ -174,7 +176,7 @@ const Leaderboard = () => {
             {t('lb.afterFirstRace')}
           </div>
         ) : (
-          <div className="max-w-3xl">
+          <div className="max-w-3xl mx-auto">
             <p className="text-sm text-white/80 mb-3">{t('lb.replay.hint')}</p>
             <SeasonReplay key={selected} races={seasonRaces} users={seasonUsers} meId={user?.id} />
           </div>
@@ -212,17 +214,7 @@ const Leaderboard = () => {
                   className="flex-1 min-w-0 bg-f1-blue hover:brightness-110 transition flex items-center justify-between gap-3 px-4 py-3"
                 >
                   <div className="min-w-0 flex items-center gap-3">
-                    {entry.avatar_url ? (
-                      <img
-                        src={entry.avatar_url}
-                        alt={entry.nickname}
-                        className="w-9 h-9 shrink-0 object-cover"
-                      />
-                    ) : (
-                      <div className="w-9 h-9 shrink-0 bg-f1-blue-dark flex items-center justify-center text-sm">
-                        👤
-                      </div>
-                    )}
+                    <Avatar url={entry.avatar_url ?? null} name={entry.nickname} className="w-9 h-9 shrink-0 text-base" />
                     <div className="min-w-0">
                       <h3 className="font-f1 font-bold text-white text-xl sm:text-2xl uppercase tracking-wide leading-tight truncate">
                         {entry.nickname}
@@ -243,7 +235,7 @@ const Leaderboard = () => {
 
                   <div className="text-right shrink-0">
                     <p className="text-2xl sm:text-3xl font-f1-badge font-bold text-f1-yellow-400">{entry.total_points}</p>
-                    <p className="text-[10px] text-white/70 uppercase tracking-widest">
+                    <p className="text-[11px] text-white/70 uppercase tracking-widest">
                       {Number(entry.rank) === 1 ? t('lb.leader') : `-${entry.diff_to_leader}`}
                     </p>
                   </div>
@@ -289,19 +281,19 @@ const Leaderboard = () => {
                   <div className="grid grid-cols-4 gap-2 text-center">
                     <div className="bg-f1-neutral-800 p-2">
                       <p className="text-xl font-f1-badge font-bold text-f1-yellow-400">{stat.avg_points_per_race}</p>
-                      <p className="text-[9px] text-white uppercase tracking-wider mt-1">{t('lb.avgRace')}</p>
+                      <p className="text-[11px] text-white uppercase tracking-wider mt-1">{t('lb.avgRace')}</p>
                     </div>
                     <div className="bg-f1-neutral-800 p-2">
                       <p className="text-xl font-f1-badge font-bold text-f1-blue">{stat.accuracy_pct}</p>
-                      <p className="text-[9px] text-white uppercase tracking-wider mt-1">{t('lb.accuracy')}</p>
+                      <p className="text-[11px] text-white uppercase tracking-wider mt-1">{t('lb.accuracy')}</p>
                     </div>
                     <div className="bg-f1-neutral-800 p-2">
                       <p className="text-xl font-f1-badge font-bold text-f1-yellow-400">{stat.exact_picks}</p>
-                      <p className="text-[9px] text-white uppercase tracking-wider mt-1">{t('lb.exact')}</p>
+                      <p className="text-[11px] text-white uppercase tracking-wider mt-1">{t('lb.exact')}</p>
                     </div>
                     <div className="bg-f1-neutral-800 p-2">
                       <p className="text-xl font-f1-badge font-bold text-f1-blue">{stat.current_streak}</p>
-                      <p className="text-[9px] text-white uppercase tracking-wider mt-1">{t('lb.streak')}</p>
+                      <p className="text-[11px] text-white uppercase tracking-wider mt-1">{t('lb.streak')}</p>
                     </div>
                   </div>
                 )}

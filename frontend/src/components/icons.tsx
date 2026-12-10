@@ -1,14 +1,19 @@
 // Shared nav icon set — used by the header and the menu drawer.
-export const RacingFlagIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
+export const HomeIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-    <line x1="4" y1="22" x2="4" y2="15"/>
+    <path d="M3 11l9-8 9 8"/>
+    <path d="M5 10v10h14V10"/>
+    <path d="M10 20v-6h4v6"/>
   </svg>
 );
 export const CheckeredFlagIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-    <line x1="4" y1="22" x2="4" y2="15"/>
+    <line x1="5" y1="22" x2="5" y2="3"/>
+    <path d="M5 3h14v11H5"/>
+    <path d="M5 8.5h14M10.5 3v11M15 3v11" strokeWidth="1.5"/>
+    <rect x="5" y="3" width="5.5" height="5.5" fill="currentColor" stroke="none"/>
+    <rect x="15" y="3" width="4" height="5.5" fill="currentColor" stroke="none"/>
+    <rect x="10.5" y="8.5" width="4.5" height="5.5" fill="currentColor" stroke="none"/>
   </svg>
 );
 export const HelmetIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
@@ -113,5 +118,22 @@ export const MenuIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
     <line x1="4" y1="7" x2="20" y2="7"/>
     <line x1="4" y1="12" x2="20" y2="12"/>
     <line x1="4" y1="17" x2="20" y2="17"/>
+  </svg>
+);
+
+// Constructors (the Teams page): a car from the side. TeamIcon (two people) is for groups of players.
+export const CarIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M2 16v-2l3-1 3-4h6l2 4 6 1v2z"/>
+    <circle cx="7" cy="17.5" r="2.5"/>
+    <circle cx="17" cy="17.5" r="2.5"/>
+  </svg>
+);
+
+// "Your recap": a medal on a ribbon. TrophyIcon is the championship.
+export const RecapIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <circle cx="12" cy="9" r="6"/>
+    <path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>
   </svg>
 );

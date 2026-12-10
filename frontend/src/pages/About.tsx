@@ -1,5 +1,6 @@
 import { useLang } from '../i18n/LanguageContext';
 import ShareButton from '../components/ShareButton';
+import PageTitle from '../components/PageTitle';
 
 const About = () => {
   const { t } = useLang();
@@ -12,7 +13,7 @@ const About = () => {
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
       <div className="card-f1 p-8">
-        <h1 className="text-4xl font-bold mb-6 text-f1-yellow-500">{t('about.title')}</h1>
+        <PageTitle className="mb-6">{t('about.title')}</PageTitle>
 
         <div className="space-y-6 text-white">
           <section>

@@ -50,7 +50,7 @@ const Cell = ({ driver, hit, finished, title }: { driver: PlayerDriver | null; h
     title={title ?? driver?.name}
   >
     <span className="text-sm font-black tracking-wide">{shortName(driver)}</span>
-    <span className="text-[9px] font-bold opacity-75 mt-0.5">{finishedLabel(finished)}</span>
+    <span className="text-[11px] font-bold opacity-75 mt-0.5">{finishedLabel(finished)}</span>
   </div>
 );
 
@@ -88,7 +88,7 @@ const RaceCard = ({ race, compare, playerName, compareName, open, onToggle }: Ra
           <span className="text-xs font-bold text-f1-neutral-400">R{race.race.round}</span>
           <span className="font-bold text-white truncate">{race.race.race_name.replace(/ Grand Prix$/, '').replace(/ Sprint$/, '')}</span>
           {isSprint && (
-            <span className="shrink-0 bg-f1-blue-dark text-white text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">
+            <span className="shrink-0 bg-f1-blue-dark text-white text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5">
               {t('pl.sprint')}
             </span>
           )}
@@ -109,7 +109,7 @@ const RaceCard = ({ race, compare, playerName, compareName, open, onToggle }: Ra
       ) : (
         <div className="px-3 pb-3">
           {!result && <p className="text-xs text-f1-neutral-400 mb-2">{t('pl.waiting')}</p>}
-          <div className="grid gap-1 mb-1 text-[10px] font-bold uppercase tracking-wider text-f1-neutral-400 text-center" style={{ gridTemplateColumns: columns }}>
+          <div className="grid gap-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-f1-neutral-400 text-center" style={{ gridTemplateColumns: columns }}>
             <span />
             <span>{t('pl.result')}</span>
             <span className="text-f1-yellow-400 truncate">{playerName}</span>
@@ -133,7 +133,7 @@ const RaceCard = ({ race, compare, playerName, compareName, open, onToggle }: Ra
             })}
             {!isSprint && (
               <div className="grid gap-1 items-center pt-2" style={{ gridTemplateColumns: columns }}>
-                <span className="text-[9px] font-bold leading-tight text-f1-neutral-400 uppercase">{t('pl.firstOut')}</span>
+                <span className="text-[11px] font-bold leading-tight text-f1-neutral-400 uppercase">{t('pl.firstOut')}</span>
                 <div className="h-[42px] flex items-center justify-center bg-f1-blue-dark text-white text-sm font-black tracking-wide" title={result?.first_out?.name}>
                   {result ? shortName(result.first_out) : '–'}
                 </div>
@@ -151,7 +151,7 @@ const RaceCard = ({ race, compare, playerName, compareName, open, onToggle }: Ra
               </div>
             )}
             <div className="grid gap-1 items-center pt-2" style={{ gridTemplateColumns: columns }}>
-              <span className="text-[9px] font-bold text-f1-neutral-400 uppercase">{t('pl.pts')}</span>
+              <span className="text-[11px] font-bold text-f1-neutral-400 uppercase">{t('pl.pts')}</span>
               <span />
               <span className="text-center text-lg font-f1-badge font-bold text-f1-yellow-400">{prediction.points ?? '–'}</span>
               {comparing && (
@@ -269,7 +269,7 @@ const Player = () => {
   const tile = (big: string | number, label: string) => (
     <div className="flex-1 bg-f1-neutral-900 py-2.5 px-2 text-center">
       <p className="text-2xl font-f1-badge font-bold text-f1-yellow-400 leading-none">{big}</p>
-      <p className="text-[9px] font-bold uppercase tracking-wider text-f1-neutral-400 mt-1.5">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-f1-neutral-400 mt-1.5">{label}</p>
     </div>
   );
   const legend = (hit: PickHit, label: string) => (
@@ -339,7 +339,7 @@ const Player = () => {
           {page.races.map((race, index) => (
             <div key={race.race.id}>
               {index === 1 && (
-                <p className="text-[10px] font-bold uppercase tracking-wider text-f1-neutral-400 mt-5 mb-1.5">{t('pl.earlier')}</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-f1-neutral-400 mt-5 mb-1.5">{t('pl.earlier')}</p>
               )}
               <RaceCard
                 race={race}

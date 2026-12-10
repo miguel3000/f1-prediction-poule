@@ -121,7 +121,7 @@ const PoulePredictions = ({ poule, meId }: PoulePredictionsProps) => {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-white">
                   <thead>
-                    <tr className="bg-f1-yellow-500 text-black text-[10px] uppercase tracking-wider">
+                    <tr className="bg-f1-yellow-500 text-black text-[11px] uppercase tracking-wider">
                       <th scope="col" className="sticky left-0 z-10 bg-f1-yellow-500 text-left px-3 py-2 min-w-[8.5rem]">
                         {t('groups.pred.player')}
                       </th>

@@ -33,7 +33,7 @@ export const home = {
   'predict.lapTimes': 'Lap times',
   'predict.yourGrid': 'Your Grid',
   'predict.sprintGrid': 'Sprint Grid',
-  'predict.sprintRace': '⚡ Sprint Race',
+  'predict.sprintRace': 'Sprint Race',
   'predict.hintHeld': 'Tap a slot to place · Tap same slot to cancel',
   'predict.hint': 'Tap to add · Tap slot to hold & reorder · Tap ✕ to remove',
   'predict.placeHere': 'place here',
@@ -60,5 +60,8 @@ export const home = {
   'predict.confirm': 'Confirm Prediction',
   'predict.confirmSprint': 'Confirm Sprint Prediction',
   'predict.viewAll': 'View All Predictions',
+  'predict.locksIn': 'Predictions lock in',
+  'predict.raceStart': 'Race starts {when}',
+  'predict.sprintStart': 'Sprint starts {when}',
   'predict.fpLink': 'Check the practice results first →',
 };

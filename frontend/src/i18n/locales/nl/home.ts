@@ -35,7 +35,7 @@ export const home: Record<keyof typeof en_home, string> = {
   'predict.lapTimes': 'Rondetijden',
   'predict.yourGrid': 'Jouw grid',
   'predict.sprintGrid': 'Sprintgrid',
-  'predict.sprintRace': '⚡ Sprintrace',
+  'predict.sprintRace': 'Sprintrace',
   'predict.hintHeld': 'Tik op een plek om te plaatsen · Tik op dezelfde plek om te annuleren',
   'predict.hint': 'Tik om toe te voegen · Tik op een plek om vast te houden en te herschikken · Tik op ✕ om te verwijderen',
   'predict.placeHere': 'plaats hier',
@@ -62,5 +62,8 @@ export const home: Record<keyof typeof en_home, string> = {
   'predict.confirm': 'Voorspelling bevestigen',
   'predict.confirmSprint': 'Sprintvoorspelling bevestigen',
   'predict.viewAll': 'Bekijk alle voorspellingen',
+  'predict.locksIn': 'Voorspellingen sluiten over',
+  'predict.raceStart': 'Race begint {when}',
+  'predict.sprintStart': 'Sprint begint {when}',
   'predict.fpLink': 'Bekijk eerst de trainingsuitslagen →',
 };

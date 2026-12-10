@@ -13,7 +13,7 @@ const ChampionStrip = ({ data }: { data: Extract<SeasonShowcase, { season: numbe
     <div className="max-w-2xl mx-auto mt-8 bg-f1-neutral-900 border border-f1-yellow-500/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       {champions.length > 0 && (
         <p className="min-w-0">
-          <span className="block text-[10px] uppercase tracking-widest text-f1-yellow-500 font-bold">
+          <span className="block text-[11px] uppercase tracking-widest text-f1-yellow-500 font-bold">
             {t('recap.champion', { season: data.season })}
           </span>
           <span className="font-f1 font-black uppercase text-xl [overflow-wrap:anywhere]">{champions.map((c) => c.nickname).join(', ')}</span>

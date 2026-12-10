@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useLang, Lang } from '../i18n/LanguageContext';
 import { saveLanguage, getMyGroups, setPlaysInMain as setPlaysInMainRequest, changeEmail as changeEmailRequest, changeNickname as changeNicknameRequest, getNicknameSuggestion, deleteAccount as deleteAccountRequest } from '../services/api';
+import PageTitle from '../components/PageTitle';
 
 const Profile = () => {
   const { user, token, logout } = useContext(AuthContext);
@@ -48,7 +49,7 @@ const Profile = () => {
   if (!user || !token) {
     return (
       <div className="max-w-2xl mx-auto text-center py-16">
-        <h1 className="text-3xl font-bold mb-4 text-f1-yellow-500">{t('profile.title')}</h1>
+        <PageTitle size="md" className="mb-4">{t('profile.title')}</PageTitle>
         <p className="text-white mb-6">{t('profile.needLogin')}</p>
         <a href="/auth" className="btn-f1-primary">
           {t('auth.login')}
@@ -218,9 +219,9 @@ const Profile = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-8 text-center text-f1-yellow-500">
+      <PageTitle className="mb-8 text-center">
         {t('profile.title')}
-      </h1>
+      </PageTitle>
 
       <div className="card-f1 space-y-6">
         {/* Avatar Section */}
@@ -298,7 +299,7 @@ const Profile = () => {
                 {!showNicknameForm && (
                   <button
                     onClick={() => { setShowNicknameForm(true); setNewNickname(user.nickname); setError(''); setSuccess(''); }}
-                    className="text-sm text-f1-yellow-500 hover:underline flex-shrink-0"
+                    className="text-sm text-f1-yellow-500 hover:underline flex-shrink-0 px-2 py-3 -my-3"
                   >
                     {t('profile.change')}
                   </button>
@@ -353,7 +354,7 @@ const Profile = () => {
                 {!showEmailForm && (
                   <button
                     onClick={() => { setShowEmailForm(true); setNewEmail(user.email); setError(''); setSuccess(''); }}
-                    className="text-sm text-f1-yellow-500 hover:underline flex-shrink-0"
+                    className="text-sm text-f1-yellow-500 hover:underline flex-shrink-0 px-2 py-3 -my-3"
                   >
                     {t('profile.change')}
                   </button>
@@ -407,7 +408,7 @@ const Profile = () => {
                     type="button"
                     onClick={() => handleChangeLanguage(code)}
                     aria-pressed={lang === code}
-                    className={`py-2 text-sm font-bold uppercase tracking-wider transition-colors ${
+                    className={`py-3 text-sm font-bold uppercase tracking-wider transition-colors ${
                       lang === code ? 'bg-f1-yellow-500 text-black' : 'bg-f1-blue-dark text-white hover:brightness-125'
                     }`}
                   >
@@ -436,7 +437,7 @@ const Profile = () => {
                         onClick={() => handlePlaysInMain(value)}
                         disabled={blocked}
                         aria-pressed={playsInMain === value}
-                        className={`py-2 text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                        className={`py-3 text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                           playsInMain === value ? 'bg-f1-yellow-500 text-black' : 'bg-f1-blue-dark text-white hover:brightness-125'
                         }`}
                       >
@@ -496,7 +497,7 @@ const Profile = () => {
           ) : !showDeleteForm ? (
             <button
               onClick={() => { setShowDeleteForm(true); setError(''); setSuccess(''); }}
-              className="text-sm text-red-400 hover:underline"
+              className="text-sm text-red-400 hover:underline py-3"
             >
               {t('profile.deleteAccount')}
             </button>

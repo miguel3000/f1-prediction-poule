@@ -5,18 +5,18 @@ import LogoMark from './LogoMark';
 import LanguageToggle from './LanguageToggle';
 import ShareIconButton from './ShareIconButton';
 import { useLang, TranslationKey } from '../i18n/LanguageContext';
-import { RacingFlagIcon, CheckeredFlagIcon, HelmetIcon, TeamIcon, TrophyIcon, PredictionIcon, ChartIcon, NewsIcon, MenuIcon } from './icons';
+import { HomeIcon, CheckeredFlagIcon, HelmetIcon, CarIcon, TrophyIcon, PredictionIcon, ChartIcon, NewsIcon, MenuIcon } from './icons';
 
 interface HeaderProps {
   onMoreToggle: () => void;
   moreActive: boolean;
 }
 
-const homeLink = { path: '/', label: 'nav.home' as TranslationKey, icon: RacingFlagIcon, end: true };
+const homeLink = { path: '/', label: 'nav.home' as TranslationKey, icon: HomeIcon, end: true };
 const memberLinks = [
   { path: '/races', label: 'nav.races' as TranslationKey, icon: CheckeredFlagIcon, end: false },
   { path: '/drivers', label: 'nav.drivers' as TranslationKey, icon: HelmetIcon, end: false },
-  { path: '/teams', label: 'nav.teams' as TranslationKey, icon: TeamIcon, end: false },
+  { path: '/teams', label: 'nav.teams' as TranslationKey, icon: CarIcon, end: false },
   { path: '/leaderboard', label: 'nav.standings' as TranslationKey, icon: TrophyIcon, end: false },
   { path: '/stats', label: 'nav.stats' as TranslationKey, icon: ChartIcon, end: false },
   { path: '/news', label: 'nav.news' as TranslationKey, icon: NewsIcon, end: false },
@@ -45,7 +45,7 @@ const Header = ({ onMoreToggle, moreActive }: HeaderProps) => {
           <div className="flex items-center justify-start">
             <button
               onClick={onMoreToggle}
-              className={`flex-shrink-0 flex items-center gap-2 p-2 xl:px-3 transition-colors text-f1-yellow-500 ${
+              className={`flex-shrink-0 flex items-center justify-center gap-2 h-10 min-w-10 px-2.5 xl:px-3 transition-colors text-f1-yellow-500 ${
                 moreActive ? 'bg-f1-blue-dark' : 'bg-f1-blue hover:bg-f1-blue-dark'
               }`}
               aria-label={t('nav.menu')}
@@ -58,7 +58,7 @@ const Header = ({ onMoreToggle, moreActive }: HeaderProps) => {
 
           {/* Logo */}
           <div className="flex-1 min-w-0 xl:flex-none flex justify-center">
-            <button onClick={() => navigate('/')} className="flex-shrink-0 focus:outline-none select-none" aria-label={t('nav.homeAria')}>
+            <button onClick={() => navigate('/')} className="flex-shrink-0 flex items-center h-10 focus:outline-none select-none" aria-label={t('nav.homeAria')}>
               <LogoMark className="h-7 min-[340px]:h-8 min-[360px]:h-10 w-auto" />
             </button>
           </div>
@@ -81,13 +81,13 @@ const Header = ({ onMoreToggle, moreActive }: HeaderProps) => {
                   <img
                     src={user.avatar_url}
                     alt={user.nickname}
-                    className="w-9 h-9 border-2 border-f1-yellow-500 cursor-pointer object-cover"
+                    className="w-10 h-10 border-2 border-f1-yellow-500 cursor-pointer object-cover"
                     style={{ borderRadius: 0 }}
                     onClick={() => navigate('/profile')}
                   />
                 ) : (
                   <div
-                    className="w-9 h-9 border border-f1-neutral-700 bg-f1-neutral-850 flex items-center justify-center text-sm font-black cursor-pointer hover:border-f1-yellow-500 transition-colors"
+                    className="w-10 h-10 border border-f1-neutral-700 bg-f1-neutral-850 flex items-center justify-center text-sm font-black cursor-pointer hover:border-f1-yellow-500 transition-colors"
                     onClick={() => navigate('/profile')}
                   >
                     {user.nickname.charAt(0).toUpperCase()}
@@ -101,7 +101,7 @@ const Header = ({ onMoreToggle, moreActive }: HeaderProps) => {
                 </button>
               </>
             ) : (
-              <a href="/auth" className="btn-f1-primary px-2.5 sm:px-5 py-2 text-xs sm:text-sm">
+              <a href="/auth" className="btn-f1-primary inline-flex items-center h-10 px-2.5 sm:px-5 py-0 text-xs sm:text-sm">
                 {t('nav.login')}
               </a>
             )}

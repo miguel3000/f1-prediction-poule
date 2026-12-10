@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getNews } from '../services/api';
 import { useLang, TranslationKey } from '../i18n/LanguageContext';
+import PageTitle from '../components/PageTitle';
 
 interface NewsItem {
   title: string;
@@ -40,9 +41,9 @@ const News = () => {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-4xl md:text-display-xl font-bold mb-2 text-center text-f1-yellow-500">
+      <PageTitle className="mb-2 text-center">
         {t('news.title')}
-      </h1>
+      </PageTitle>
       <p className="text-center text-white mb-8">
         {t('news.intro')}
       </p>

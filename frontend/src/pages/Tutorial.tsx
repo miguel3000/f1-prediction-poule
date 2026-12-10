@@ -5,6 +5,7 @@ import { useLang } from '../i18n/LanguageContext';
 import Rich from '../components/Rich';
 import { getTutorialExample, TutorialExample } from '../services/api';
 import { MAIN_POINTS, SPRINT_POINTS } from '../data/points';
+import PageTitle from '../components/PageTitle';
 
 // The game, step by step, with examples. The illustrations are built from the same
 // pieces as the real prediction screen (yellow car-number square + blue name bar), and
@@ -65,7 +66,7 @@ const GridMock = ({ picks = FALLBACK_PICKS }: { picks?: Array<{ number: number; 
     <figure className="mt-4" aria-label={t('tutorial.s2.caption')}>
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <p className="text-[10px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">{t('tutorial.s2.listLabel')}</p>
+          <p className="text-[11px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">{t('tutorial.s2.listLabel')}</p>
           <div className="space-y-1">
             {[...placed.map((d) => ({ ...d, done: true })), ...free.map((d) => ({ ...d, done: false }))].map((d) => (
               <div key={d.number} className={`flex items-stretch h-10 border-l-4 border-f1-neutral-600 ${d.done ? 'opacity-30' : ''}`}>
@@ -78,7 +79,7 @@ const GridMock = ({ picks = FALLBACK_PICKS }: { picks?: Array<{ number: number; 
           </div>
         </div>
         <div>
-          <p className="text-[10px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">{t('tutorial.s2.gridLabel')}</p>
+          <p className="text-[11px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">{t('tutorial.s2.gridLabel')}</p>
           <div className="bg-f1-neutral-900 border border-f1-neutral-800 p-2 space-y-1">
             {[1, 2, 3, 4].map((pos) => {
               const d = placed[pos - 1];
@@ -91,7 +92,7 @@ const GridMock = ({ picks = FALLBACK_PICKS }: { picks?: Array<{ number: number; 
                     </div>
                   ) : (
                     <div className="flex-1 min-w-0 h-10 flex items-center justify-center border-l-4 border-dashed border-f1-neutral-700 bg-f1-neutral-900/40">
-                      <span className="text-[9px] tracking-wider uppercase text-white">{t('tutorial.s2.empty')}</span>
+                      <span className="text-[11px] tracking-wider uppercase text-white">{t('tutorial.s2.empty')}</span>
                     </div>
                   )}
                 </div>
@@ -242,7 +243,7 @@ const RealExample = ({ example }: { example: TutorialExample }) => {
     <div>
       <p className="text-white mb-3">{t('tutorial.real.intro', { player: example.player ?? '', race })}</p>
       <div>
-        <div className={`${cols} bg-f1-yellow-500 text-black text-[10px] font-bold uppercase tracking-wider`}>
+        <div className={`${cols} bg-f1-yellow-500 text-black text-[11px] font-bold uppercase tracking-wider`}>
           <span className="px-3 py-2">{t('tutorial.example.colPredicted')}</span>
           <span className="px-3 py-2">
             {t('tutorial.example.colFinished')} / {t('tutorial.example.colResult')}
@@ -364,7 +365,7 @@ const Tutorial = () => {
           </button>
         </div>
       )}
-      <h1 className="text-4xl font-bold mb-2 text-center text-f1-yellow-500">{t('tutorial.title')}</h1>
+      <PageTitle className="mb-2 text-center">{t('tutorial.title')}</PageTitle>
       <p className="text-center text-white mb-8">{t('tutorial.subtitle')}</p>
 
       <div className="space-y-6">
@@ -385,7 +386,7 @@ const Tutorial = () => {
           <StepHeader n={3} title={t('tutorial.s3.title')} />
           <Text text={t('tutorial.s3.text')} />
           <div className="mt-4 bg-f1-neutral-950 border border-f1-neutral-800 px-3 py-2.5">
-            <p className="flex items-center justify-between text-[10px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">
+            <p className="flex items-center justify-between text-[11px] font-bold text-f1-yellow-500 uppercase tracking-widest mb-1.5">
               <span>{t('tutorial.s3.fieldLabel')}</span>
               <span className="text-white normal-case font-normal tracking-normal">{t('tutorial.s3.fieldHint')}</span>
             </p>
@@ -460,7 +461,7 @@ const Tutorial = () => {
             <>
           <p className="text-white mb-3">{t('tutorial.example.intro')}</p>
           <div>
-            <div className="grid grid-cols-[1.2fr_1.8fr_0.6fr] bg-f1-yellow-500 text-black text-[10px] font-bold uppercase tracking-wider">
+            <div className="grid grid-cols-[1.2fr_1.8fr_0.6fr] bg-f1-yellow-500 text-black text-[11px] font-bold uppercase tracking-wider">
               <span className="px-3 py-2">{t('tutorial.example.colPredicted')}</span>
               <span className="px-3 py-2">
                 {t('tutorial.example.colFinished')} / {t('tutorial.example.colResult')}
