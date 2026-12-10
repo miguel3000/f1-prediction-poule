@@ -99,6 +99,27 @@ test('nothing_is_due_when_the_next_race_is_further_away_or_the_last_one_has_star
   assert.equal(await findPreviewWeekend(deps({ now: () => new Date(late) })), null);
 });
 
+test('the_opening_weekend_of_a_season_gets_no_preview_until_predictions_open', async () => {
+  // Round 1 of a new season is 3.5 days away: inside the preview's 4 days, but its predictions only open
+  // at 3 days, and a mail saying "you have not predicted yet" would send players to a closed page.
+  const hoursAway = 400 * 24; // far beyond the other races, so only this one can be due
+  const opener = (
+    await query(
+      `INSERT INTO races (season, round, race_name, circuit_name, country, race_date, race_type, status)
+       VALUES (2027, 1, 'Round 1 main', 'Test Strip Circuit', 'Testland', (NOW() AT TIME ZONE 'UTC') + ($1 || ' hours')::interval, 'main', 'upcoming') RETURNING id`,
+      [String(hoursAway)]
+    )
+  ).rows[0].id as number;
+  try {
+    const openingCalendar = async () => [calendarEntry(1, 'Opening Grand Prix')];
+    const at = (hoursBeforeRace: number) => () => new Date(Date.now() + (hoursAway - hoursBeforeRace) * 3_600_000);
+    assert.equal(await findPreviewWeekend(deps({ getCalendar: openingCalendar, now: at(84) })), null);
+    assert.equal((await findPreviewWeekend(deps({ getCalendar: openingCalendar, now: at(72) })))?.raceId, opener);
+  } finally {
+    await query('DELETE FROM races WHERE id = $1', [opener]);
+  }
+});
+
 test('a_weekend_without_a_sprint_has_no_sprint_row_and_only_a_race_chip', async () => {
   await query('DELETE FROM races WHERE id = $1', [dueSprintId]);
   try {

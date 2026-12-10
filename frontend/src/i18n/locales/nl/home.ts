@@ -3,6 +3,7 @@ import type { home as en_home } from '../en/home';
 export const home: Record<keyof typeof en_home, string> = {
   'home.loadingNextRace': 'Volgende race laden...',
   'home.loginRegister': 'Inloggen / Registreren',
+  'home.predictionsOpen': 'Voorspellen kan vanaf {day}, {time} uur',
   'home.noUpcoming': 'Geen aankomende races',
   'home.noUpcomingText': 'Het seizoen is nog niet begonnen of is afgelopen.',
   'home.noRaceAvailable': 'Geen race beschikbaar',

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { query } from '../config/database';
 import { sendPredictionConfirmation } from '../services/emailService';
 import { getExcludedDriverIds, DRIVER_NOT_RACING_ERROR } from '../services/driverExclusionService';
+import { predictionsAreOpen, NOT_OPEN_ERROR } from '../services/predictionWindow';
 
 export const submitSprintPrediction = async (req: Request, res: Response) => {
   try {
@@ -31,6 +32,11 @@ export const submitSprintPrediction = async (req: Request, res: Response) => {
 
     if (now >= lockTime) {
       return res.status(400).json({ error: 'Predictions are locked for this sprint race' });
+    }
+
+    // The opening weekend of a season is closed until 3 days before its race
+    if (!(await predictionsAreOpen(race, now))) {
+      return res.status(400).json({ error: NOT_OPEN_ERROR });
     }
 
     // A driver who is not racing this weekend cannot be picked

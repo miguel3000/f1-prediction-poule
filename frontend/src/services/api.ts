@@ -72,13 +72,14 @@ export const getNextRace = () =>
 export const getUpcomingRaces = () =>
   api.get('/api/races/upcoming');
 
-// The first race of the next season, for the countdown while our own calendar has no race to come
+// The first race of the next season, for the countdown between seasons, until predictions open (3 days before it)
 export interface SeasonOpener {
   season: number;
   race_name: string;
   country: string;
   weekend_start: string;
   race_start: string;
+  predictions_open: string;
   has_sprint: boolean;
 }
 

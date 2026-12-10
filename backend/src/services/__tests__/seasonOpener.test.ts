@@ -85,6 +85,7 @@ test('the_opener_is_round_one_of_next_season_and_testing_does_not_count', async 
     country: 'Bahrain',
     weekend_start: '2027-03-12T11:30:00.000Z',
     race_start: '2027-03-14T15:00:00.000Z',
+    predictions_open: '2027-03-11T15:00:00.000Z', // 3 days before lights out
     has_sprint: true,
   });
 });
@@ -127,13 +128,50 @@ test('nothing_when_the_race_session_is_missing', async () => {
   assert.equal(await findSeasonOpener(source, DECEMBER), null);
 });
 
-test('once_a_race_is_in_our_calendar_the_calendar_wins_and_openf1_is_not_asked', async () => {
+// The ::timestamptz::timestamp cast keeps the stored time right whatever zone the database session is in
+// (a bare '...Z' literal loses its zone in a timestamp column; the Pi runs on UTC, a laptop may not).
+const loadOurCalendar = async () => {
   await query(
-    `INSERT INTO races (season, round, race_name, circuit_name, country, race_date, race_type, status)
-     VALUES (2027, 1, 'Bahrain Grand Prix', 'Sakhir', 'Bahrain', '2027-03-14T15:00:00Z', 'main', 'upcoming')`
+    `INSERT INTO races (season, round, race_name, circuit_name, country, race_date, qualifying_date, race_type, status) VALUES
+       (2027, 1, 'Bahrain Grand Prix', 'Sakhir', 'Bahrain', '2027-03-14T15:00:00Z'::timestamptz::timestamp, '2027-03-13T16:00:00Z'::timestamptz::timestamp, 'main', 'upcoming'),
+       (2027, 1, 'Bahrain Grand Prix Sprint', 'Sakhir', 'Bahrain', '2027-03-13T12:00:00Z'::timestamptz::timestamp, NULL, 'sprint', 'upcoming'),
+       (2027, 2, 'Saudi Arabian Grand Prix', 'Jeddah', 'Saudi Arabia', '2027-03-21T18:00:00Z'::timestamptz::timestamp, '2027-03-20T17:00:00Z'::timestamptz::timestamp, 'main', 'upcoming')`
   );
+};
+
+test('once_our_calendar_has_the_opener_the_countdown_runs_from_it_and_openf1_is_not_asked', async () => {
+  await loadOurCalendar();
   const source = fakeSource();
-  assert.equal(await getSeasonOpener(DECEMBER, source), null);
+  const opener = await getSeasonOpener(DECEMBER, source);
+  assert.deepEqual(
+    { ...opener, weekend_start: undefined },
+    {
+      season: 2027,
+      race_name: 'Bahrain Grand Prix', // the main race's name, not the sprint's
+      country: 'Bahrain',
+      weekend_start: undefined,
+      race_start: '2027-03-14T15:00:00.000Z',
+      predictions_open: '2027-03-11T15:00:00.000Z',
+      has_sprint: true,
+    }
+  );
+  assert.equal(opener?.weekend_start, '2027-03-13T12:00:00.000Z', 'the earliest session we have on record');
+  assert.deepEqual(source.calls, []);
+});
+
+test('the_countdown_is_gone_the_moment_predictions_open', async () => {
+  await loadOurCalendar();
+  const source = fakeSource();
+  assert.equal(await getSeasonOpener(new Date('2027-03-11T14:59:59Z'), source).then((o) => o?.race_name), 'Bahrain Grand Prix');
+  assert.equal(await getSeasonOpener(new Date('2027-03-11T15:00:00Z'), source), null);
+  assert.deepEqual(source.calls, []);
+});
+
+test('mid_season_with_the_calendar_loaded_there_is_no_countdown_and_no_lookup', async () => {
+  await loadOurCalendar();
+  await query(`UPDATE races SET status = 'completed' WHERE round = 1`);
+  const source = fakeSource();
+  assert.equal(await getSeasonOpener(new Date('2027-03-16T12:00:00Z'), source), null);
   assert.deepEqual(source.calls, []);
 });
 

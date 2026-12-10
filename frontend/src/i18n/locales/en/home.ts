@@ -1,6 +1,7 @@
 export const home = {
   'home.loadingNextRace': 'Loading next race...',
   'home.loginRegister': 'Login / Register',
+  'home.predictionsOpen': 'Predictions open {day}, {time} NL time',
   'home.noUpcoming': 'No Upcoming Races',
   'home.noUpcomingText': 'The season has not started yet or has ended.',
   'home.noRaceAvailable': 'No race available',

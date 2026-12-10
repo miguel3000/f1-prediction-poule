@@ -7,6 +7,7 @@ import { getExcludedDriverIds } from '../services/driverExclusionService';
 import { activeSeason, listSeasons, seasonFromQuery, seasonToLoad } from '../services/season';
 import { weekendSessions } from '../services/weekendSchedule';
 import { getSeasonOpener } from '../services/seasonOpener';
+import { predictionsAreOpen } from '../services/predictionWindow';
 import { loadCalendar, saveCalendar, CalendarSourceError } from '../services/calendarLoad';
 
 // Get qualifying order for a race (with fallback to previous race results)
@@ -200,6 +201,12 @@ export const getUpcomingRaces = async (req: Request, res: Response) => {
        ORDER BY race_date ASC`,
       [season, round]
     );
+
+    // The opening weekend of a season stays closed until 3 days before its race: the homepage then keeps
+    // the season-end page with its countdown, the same as when there is no race at all.
+    if (!(await predictionsAreOpen(result.rows[0]))) {
+      return res.status(404).json({ error: 'No upcoming races found' });
+    }
 
     res.json(result.rows);
   } catch (error) {

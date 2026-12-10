@@ -6,6 +6,7 @@ import { sendRacePreviewEmail, RacePreviewData } from './emailService';
 import { predictionLockMinutes } from '../utils/predictionLock';
 import { unsubscribeUrlFor } from '../utils/unsubscribeLink';
 import { maskedError } from '../utils/maskAddresses';
+import { predictionsAreOpen } from './predictionWindow';
 
 // The Thursday race weekend preview (decisions.md, "Race weekend preview"): one mail per race weekend
 // to every player who has not unsubscribed from announcements, with the schedule in Dutch time, which
@@ -63,6 +64,9 @@ export const findPreviewWeekend = async (deps: PreviewDeps = {}): Promise<Previe
   );
   if (race.rows.length === 0) return null;
   const row = race.rows[0];
+  // The opening weekend of a season has no predictions to chase until they open, 3 days before the race.
+  // The next hourly run finds it then; a mail now would send players to a countdown.
+  if (!(await predictionsAreOpen({ ...row, race_type: 'main' }, now))) return null;
 
   const sprint = await query(
     `SELECT id FROM races WHERE season = $1 AND round = $2 AND race_type = 'sprint' AND status = 'upcoming'`,
