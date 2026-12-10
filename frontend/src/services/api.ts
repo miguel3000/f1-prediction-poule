@@ -72,6 +72,19 @@ export const getNextRace = () =>
 export const getUpcomingRaces = () =>
   api.get('/api/races/upcoming');
 
+// The first race of the next season, for the countdown while our own calendar has no race to come
+export interface SeasonOpener {
+  season: number;
+  race_name: string;
+  country: string;
+  weekend_start: string;
+  race_start: string;
+  has_sprint: boolean;
+}
+
+export const getSeasonOpener = () =>
+  api.get<SeasonOpener>('/api/races/season-opener');
+
 export interface WeekendSession {
   key: 'fp1' | 'fp2' | 'fp3' | 'sprint_qualifying' | 'sprint' | 'qualifying' | 'race';
   startsAt: string;

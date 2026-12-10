@@ -6,6 +6,7 @@ import { fetchQualifying, storeQualifying, withAllDrivers, previousRaceOrder } f
 import { getExcludedDriverIds } from '../services/driverExclusionService';
 import { activeSeason, listSeasons, seasonFromQuery, seasonToLoad } from '../services/season';
 import { weekendSessions } from '../services/weekendSchedule';
+import { getSeasonOpener } from '../services/seasonOpener';
 
 // Get qualifying order for a race (with fallback to previous race results)
 export const getQualifyingOrder = async (req: Request, res: Response) => {
@@ -203,6 +204,19 @@ export const getUpcomingRaces = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Get upcoming races error:', error);
     res.status(500).json({ error: 'Failed to get upcoming races' });
+  }
+};
+
+// Public: the first race of the next season, for the homepage countdown while our own calendar has no
+// race to come. 404 means "nothing to count down to", the same way /upcoming says it.
+export const getNextSeasonOpener = async (req: Request, res: Response) => {
+  try {
+    const opener = await getSeasonOpener();
+    if (!opener) return res.status(404).json({ error: 'No season opener known' });
+    res.json(opener);
+  } catch (error) {
+    console.error('Get season opener error:', error);
+    res.status(500).json({ error: 'Failed to get season opener' });
   }
 };
 

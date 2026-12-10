@@ -251,6 +251,14 @@ main podium, awards and standings (their place stays empty; their own recap does
 - The share image carries only the player's own nickname and numbers: no group, no other player.
 - The homepage shows the podium until the next calendar is loaded, then predictions with a champion
   strip until that season's round 1 starts.
+- Until the next calendar is loaded, a countdown to lights out of the next season's first race sits
+  under the heading of the podium page and of the logged-out page, in the signage stack of the race
+  weekend banner (`SeasonOpener.tsx`, `GET /api/races/season-opener`, `services/seasonOpener.ts`). It is
+  read from OpenF1, which lists every round with its session times months before Jolpi does, and never
+  written to `races`. It is cached for 6 hours (5 minutes when OpenF1 has nothing or fails), and it is
+  gone the moment our own calendar has a race to come: the normal banner and prediction screen take over.
+  OpenF1 allows only a few calls a second (HTTP 429 beyond that), so a season whose first weekend is
+  already over costs no session lookup.
 
 Yearly steps, on the Pi (`docker exec f1-app node dist/scripts/seasonRecap.js --season 2026 ...`):
 
@@ -671,6 +679,11 @@ Why: <two or three lines, sources named>
 - Group play: a group-only player who loses their last group (leaves, is removed, or the group is
   deleted) is in no poule until they switch the main poule back on in the Profile; the server does
   not do that for them, and `PUT /api/auth/plays-in-main` still accepts "off" for a player with no group.
+- **The 2027 calendar and drivers are not loaded.** The official calendar was published on 16 Sep 2026
+  and OpenF1 has all 24 rounds with session times, but Jolpi (where the Pitlane calendar sync reads) had no
+  2027 races on 10 Dec, and the prediction screen builds its driver pool from the drivers of the race's
+  season. Until both are loaded nobody can predict round 1; the countdown covers the gap on screen only.
+  The session times are OpenF1's and can still move; the countdown follows them.
 - Database backups are on the same disk as the database: they cover a mistake or a bad deploy, not a
   dead disk or a lost Pi. Avatar files (`backend/uploads`) are not in them. A failed backup shows in
   the repair skill's health check; nothing mails the owner about it.
@@ -724,3 +737,4 @@ Why: <two or three lines, sources named>
 | 2026-12-08 | The results audit compares stored results with F1DB as well as Jolpi, from F1DB's own releases; nothing is fetched from tracinginsights.com by a script | The owner asked to use TracingInsights; its statistics are built on F1DB (CC BY 4.0) and its terms forbid automated access. With two outside sources a difference shows who is wrong |
 | 2026-12-08 | Repairs from away: Claude Code on the Pi steered from the owner's phone (Remote Control), with `skills/emergency-repair` as the procedure; no Tailscale or other second way in | The owner wants to be able to fix the live site while on holiday; the Pi's address only works at home. The owner chose to skip Tailscale, so if Claude on the Pi stops answering nothing can be done from outside |
 | 2026-12-08 | The database is backed up every night at 03:30 on the Pi; the newest 30 copies are kept | The only backup was one made by hand in October; the owner asked for a nightly one |
+| 2026-12-10 | A countdown to the next season's first race (Bahrain, 14 March 2027) shows between seasons, read from OpenF1 and never stored | The owner asked for a countdown to next season; the dates are public but Jolpi had no 2027 races, so our own calendar could not supply them |

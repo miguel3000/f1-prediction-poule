@@ -4,6 +4,7 @@ import {
   getRace,
   getNextRace,
   getUpcomingRaces,
+  getNextSeasonOpener,
   getRaceResults,
   getQualifyingOrder,
   getRaceWeekends,
@@ -18,6 +19,8 @@ const router = express.Router();
 
 // Public: the logged-out homepage banner needs this for its countdown
 router.get('/upcoming', getUpcomingRaces);
+// Public too: the countdown to next season's first race, while our calendar has no race to come
+router.get('/season-opener', getNextSeasonOpener);
 
 router.get('/', authenticate, getRaces);
 router.get('/next', authenticate, getNextRace);

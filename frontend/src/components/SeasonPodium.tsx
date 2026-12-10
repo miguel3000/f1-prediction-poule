@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Avatar from './Avatar';
 import { useLang } from '../i18n/LanguageContext';
+import SeasonOpener from './SeasonOpener';
 import type { SeasonAward, SeasonShowcase, SeasonStanding } from '../services/api';
 
 // The end of the season on the homepage: the podium, the four season awards and the final standings.
@@ -60,6 +61,7 @@ const SeasonPodium = ({ data }: { data: Frozen }) => {
         </h1>
         <img src="/email-checkers.png" alt="" className="w-full h-auto mt-3" />
         <p className="mt-3 text-white">{t('recap.thanks')}</p>
+        <SeasonOpener />
       </header>
 
       {data.has_recap && (

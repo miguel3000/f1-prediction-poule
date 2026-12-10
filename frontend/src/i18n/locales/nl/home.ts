@@ -9,6 +9,7 @@ export const home: Record<keyof typeof en_home, string> = {
   'banner.fetching': 'Racegegevens ophalen...',
   'banner.sprintWeekend': 'Sprintweekend',
   'banner.raceWeekend': 'Raceweekend',
+  'banner.season': 'Seizoen {season}',
   'banner.countdown': 'Afteller',
   'banner.targetQualifying': 'KWALIFICATIE',
   'banner.targetSprint': 'SPRINT',

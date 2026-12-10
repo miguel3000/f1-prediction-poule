@@ -6,6 +6,10 @@ interface BannerProps {
   nextRaceName?: string;
   qualifyingDate?: Date;
   isSprint?: boolean;
+  // Counting down to the first race of this season, weeks or months away: the top row says "Season 2027"
+  // instead of "Race weekend", the race day goes in front of the start time, and the countdown drops
+  // "RACE IN" (the row above names the race), which keeps the seconds on screen at 320 px.
+  season?: number;
 }
 
 interface TimeLeft {
@@ -42,9 +46,17 @@ const formatNLTime = (date: Date, hoursLabel: string): string => {
   return `${hh}.${mm} ${hoursLabel}`;
 };
 
-const Banner = ({ nextRaceDate, nextRaceName, qualifyingDate, isSprint }: BannerProps) => {
+// "14 Mar" / "14 mrt", the race day in Dutch time
+const formatNLDay = (date: Date, lang: string): string =>
+  new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', {
+    timeZone: 'Europe/Amsterdam',
+    day: 'numeric',
+    month: 'short',
+  }).format(date).replace('.', '');
+
+const Banner = ({ nextRaceDate, nextRaceName, qualifyingDate, isSprint, season }: BannerProps) => {
   const [, setTick] = useState(0);
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   useEffect(() => {
     const timer = setInterval(() => setTick(t => t + 1), 1000);
@@ -111,7 +123,7 @@ const Banner = ({ nextRaceDate, nextRaceName, qualifyingDate, isSprint }: Banner
         <div className={rowGrid} style={rowStyle('#2596C7', 8)}>
           <Divider offset={8} />
           <span className={`text-white ${bigType} ${sizeWide} text-right truncate pr-3`} style={shear}>
-            {isSprint ? t('banner.sprintWeekend') : t('banner.raceWeekend')}
+            {season ? t('banner.season', { season }) : (isSprint ? t('banner.sprintWeekend') : t('banner.raceWeekend'))}
           </span>
           <span className={`text-white ${bigType} ${sizeWide} text-left truncate pl-3`} style={shear}>
             {nextRaceName}
@@ -130,7 +142,7 @@ const Banner = ({ nextRaceDate, nextRaceName, qualifyingDate, isSprint }: Banner
             </span>
           ) : (
             <span className={`text-white ${bigType} ${sizeWide} tabular-nums text-left truncate pl-3`} style={shear}>
-              {t('banner.targetIn', { target: targetLabel })} &middot; {days > 0 && `${days}d `}{pad(hours)}:{pad(minutes)}:{pad(seconds)}
+              {!season && <>{t('banner.targetIn', { target: targetLabel })} &middot; </>}{days > 0 && `${days}d `}{pad(hours)}:{pad(minutes)}:{pad(seconds)}
             </span>
           )}
         </div>
@@ -142,7 +154,7 @@ const Banner = ({ nextRaceDate, nextRaceName, qualifyingDate, isSprint }: Banner
             {t('banner.raceStartNl')}
           </span>
           <span className={`text-white ${bigType} ${sizeWide} tabular-nums text-left pl-3`} style={shear}>
-            {formatNLTime(nextRaceDate, t('banner.hours'))}
+            {season ? `${formatNLDay(nextRaceDate, lang)} · ${formatNLTime(nextRaceDate, '')}` : formatNLTime(nextRaceDate, t('banner.hours'))}
           </span>
         </div>
       </div>

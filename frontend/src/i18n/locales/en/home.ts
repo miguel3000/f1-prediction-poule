@@ -7,6 +7,7 @@ export const home = {
   'banner.fetching': 'Fetching race data...',
   'banner.sprintWeekend': 'Sprint Weekend',
   'banner.raceWeekend': 'Race Weekend',
+  'banner.season': 'Season {season}',
   'banner.countdown': 'Countdown',
   'banner.targetQualifying': 'QUALIFYING',
   'banner.targetSprint': 'SPRINT',

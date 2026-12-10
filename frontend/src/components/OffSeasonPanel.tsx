@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getLatestFrozenSeason } from '../services/api';
 import { useLang } from '../i18n/LanguageContext';
+import SeasonOpener from './SeasonOpener';
 
 // The logged-out homepage when there is no race to come. It names the finished season, never a player.
 const OffSeasonPanel = () => {
@@ -20,6 +21,7 @@ const OffSeasonPanel = () => {
       </h1>
       <img src="/email-checkers.png" alt="" className="w-full h-auto mt-3" />
       <p className="mt-4 text-white">{season ? t('recap.loggedOutText') : t('recap.offSeasonText')}</p>
+      <SeasonOpener />
     </div>
   );
 };
