@@ -17,7 +17,7 @@ export type AwardKey = (typeof AWARD_KEYS)[number];
 export const AWARD_MIN_PREDICTIONS = 5; // sharpshooter: share of exact positions
 export const AWARD_MIN_RACES = 5; // race pace: average per Grand Prix
 
-// The AI player is ranked like anyone, but wins no award and gets no mail (same match as the tutorial).
+// The AI player is ranked and wins awards like anyone, but gets no recap mail (same match as the tutorial).
 const isAiNickname = (nickname: string) => /^gaston mazzacane/i.test(nickname);
 
 export interface RecapStats {
@@ -207,7 +207,7 @@ const best = <T>(players: T[], compare: (a: T, b: T) => number): T[] => {
 
 const awardsFor = (players: SnapshotPlayer[], racesByUser: Map<number, PageRace[]>): SnapshotAward[] => {
   const eligible = players
-    .filter((p) => p.rank !== null && !p.isAi)
+    .filter((p) => p.rank !== null)
     .sort((a, b) => a.nickname.localeCompare(b.nickname));
   const awards: SnapshotAward[] = [];
   const give = (award: AwardKey, p: SnapshotPlayer, value: number, detail: Record<string, unknown>) =>

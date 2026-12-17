@@ -91,7 +91,7 @@ before(async () => {
   for (let i = 4; i < 6; i++) await addPrediction(newbie.id, races[i], perfect(), 140, d[10]);
   // Ghost plays only in the group.
   await addPrediction(ghost.id, races[0], perfect(), 999, d[10]);
-  // The AI beats everybody and must not win an award.
+  // The AI beats everybody and takes what it earns.
   for (let i = 0; i < 6; i++) await addPrediction(ai.id, races[i], perfect(), 500, d[10]);
 
   await markOwn();
@@ -164,23 +164,24 @@ test('group_places_are_counted_among_members_who_played', async () => {
 
 test('four_awards_with_their_rules', async () => {
   const s = await computeSeason(2025);
-  // Highest single Grand Prix: Bob's copied 150 counts, the AI's 500 does not.
-  assert.deepEqual(winnersOf(s, 'race_of_season'), ['Bob']);
-  assert.equal(s.awards.find((a) => a.award === 'race_of_season')!.value, 150);
+  // The AI player competes for the awards like anyone else.
+  // Highest single Grand Prix: the AI's 500.
+  assert.deepEqual(winnersOf(s, 'race_of_season'), ['Gaston Mazzacane -ai-']);
+  assert.equal(s.awards.find((a) => a.award === 'race_of_season')!.value, 500);
   // Share of exact positions, five predictions or more: Newbie is perfect but has only two.
-  assert.deepEqual(winnersOf(s, 'sharpshooter'), ['Alice']);
+  assert.deepEqual(winnersOf(s, 'sharpshooter'), ['Alice', 'Gaston Mazzacane -ai-']);
   assert.equal(s.awards.find((a) => a.award === 'sharpshooter')!.value, 100);
-  // Average per Grand Prix, five or more: Carol 107.2, Alice 100, Bob 91.7.
-  assert.deepEqual(winnersOf(s, 'race_pace'), ['Carol']);
+  // Average per Grand Prix, five or more: AI 500, Carol 107.2, Alice 100, Bob 91.7.
+  assert.deepEqual(winnersOf(s, 'race_pace'), ['Gaston Mazzacane -ai-']);
   // Winners called, sprint included.
-  assert.deepEqual(winnersOf(s, 'winner_caller'), ['Alice']);
+  assert.deepEqual(winnersOf(s, 'winner_caller'), ['Alice', 'Gaston Mazzacane -ai-']);
   assert.equal(s.awards.find((a) => a.award === 'winner_caller')!.value, 6);
 });
 
 test('a_tied_award_is_shared', async () => {
-  await query('UPDATE predictions SET points_earned = 150 WHERE user_id = $1 AND race_id = $2', [carol.id, races[0]]);
+  await query('UPDATE predictions SET points_earned = 500 WHERE user_id = $1 AND race_id = $2', [carol.id, races[0]]);
   const s = await computeSeason(2025);
-  assert.deepEqual(winnersOf(s, 'race_of_season'), ['Bob', 'Carol']);
+  assert.deepEqual(winnersOf(s, 'race_of_season'), ['Carol', 'Gaston Mazzacane -ai-']);
   await query('UPDATE predictions SET points_earned = 99 WHERE user_id = $1 AND race_id = $2', [carol.id, races[0]]);
 });
 
