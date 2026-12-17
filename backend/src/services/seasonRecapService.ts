@@ -3,6 +3,7 @@ import { getSeasonTotals } from './seasonPoints';
 import { getPlayerPage, PageRace } from './playerPredictionsService';
 import { pickPoints } from '../utils/scoring';
 import { predictionLockMinutes } from '../utils/predictionLock';
+import { aiPlayerId } from './aiPlayer';
 
 // The end of a season (decisions.md, "Season wrap-up"): final ranks, each player's recap numbers and
 // the four season awards, computed once and frozen. Live standings keep moving (new sign-ups, a poule
@@ -18,7 +19,6 @@ export const AWARD_MIN_PREDICTIONS = 5; // sharpshooter: share of exact position
 export const AWARD_MIN_RACES = 5; // race pace: average per Grand Prix
 
 // The AI player is ranked and wins awards like anyone, but gets no recap mail (same match as the tutorial).
-const isAiNickname = (nickname: string) => /^gaston mazzacane/i.test(nickname);
 
 export interface RecapStats {
   predictions: { main: number; sprint: number };
@@ -283,6 +283,7 @@ export const computeSeason = async (season: number): Promise<Snapshot> => {
   const copied = await copiedRaceIds(season);
   const climb = await climbs(season, mainIds);
   const groups = await groupPlaces(points);
+  const ai = await aiPlayerId();
 
   const racesByUser = new Map<number, PageRace[]>();
   const players: SnapshotPlayer[] = [];
@@ -295,7 +296,7 @@ export const computeSeason = async (season: number): Promise<Snapshot> => {
       nickname: who.nickname,
       rank: who.plays_in_main ? placeIn(total, mainPoints) : null,
       points: total,
-      isAi: isAiNickname(who.nickname),
+      isAi: who.id === ai,
       stats: {
         ...statsFrom(page.races, page.stats, (raceId) => copied.has(`${who.id}:${raceId}`)),
         climb: climb.get(who.id) ?? [],

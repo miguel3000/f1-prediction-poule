@@ -154,7 +154,9 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   reported ready (65 to 20 minutes before a start) or has no pick (8 to 2 minutes before). He gets no
   confirmation or reminder mail, and no log or mail names a driver in his pick: the owner plays
   against him. The model that picks can search and read the web and nothing else: no shell, files,
-  database, admin access or password.
+  database, admin access or password. He is the account holding exactly that nickname (should his own
+  be spelled differently: the oldest one starting with "Gaston Mazzacane"), so a namesake is an
+  ordinary player.
 - **PREDICTION** is the fallback by hand. When the user types it, give Gaston's pick for the next
   race straight away, no questions: figure out which race, research real form and any qualifying
   already driven, give the ordered list (top 10 plus a first-retirement pick for a main race, top 8
@@ -698,7 +700,10 @@ Why: <two or three lines, sources named>
 - **Gaston's agent is built but not installed on the Pi.** Until it is, he only plays when the user
   asks for a PREDICTION and enters it. To do: push and deploy, the owner puts Gaston's password in
   the config file, install (commands in `scripts/systemd/gaston.service`), `--check`, a rehearsal,
-  enable the timer; then watch the first sprint he picks (Bahrain, 13 March 2027).
+  enable the timer; then watch the first sprint he picks (Bahrain, 13 March 2027). At install also
+  check that his nickname is exactly `Gaston Mazzacane -ai-`, and whether the locked-down Claude can
+  fetch pages on the home network (ask it for `http://127.0.0.1:5000/health` and the Home Assistant
+  address); if it can, block or drop page fetching.
 - Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails, season recap) have not been
   read by a native speaker.
 - `f1.miguelm.nl` redirects to `pouleposition.nl`; the user removes the DNS record and the tunnel

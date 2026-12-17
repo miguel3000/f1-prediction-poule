@@ -28,6 +28,7 @@ READY_FROM, READY_UNTIL = timedelta(minutes=120), timedelta(minutes=66)
 PICK_FROM, LOCK = timedelta(minutes=15), timedelta(minutes=1)
 MODEL_SECONDS, RETRY_AFTER = 360, timedelta(minutes=3)
 MIN_MODEL_SECONDS = 45
+SPARE_SECONDS = 90  # between the time the model is told it has and the moment it is stopped
 
 OWN_PICKS = {'main': '/api/predictions/user', 'sprint': '/api/sprint-predictions'}
 SUBMIT = {'main': '/api/predictions', 'sprint': '/api/sprint-predictions'}
@@ -55,6 +56,11 @@ def next_action(now, races):
 def model_timeout(now, race):
     """Seconds one model run may take: what leaves half a minute to submit before the lock."""
     return min(MODEL_SECONDS, (_when(race['race_date']) - now).total_seconds() - 90)
+
+
+def minutes_to_ask_for(timeout):
+    """What the model is told it has: well short of its stop, so a run that overshoots still counts."""
+    return max(1, int((timeout - SPARE_SECONDS) // 60))
 
 
 def has_usable_pick(mine, race_id, names_by_id, kind):
@@ -239,7 +245,7 @@ def _pick(now, site, brain, cfg, state, race):
         left = model_timeout(now + timedelta(seconds=time.monotonic() - started), race)
         if left < MIN_MODEL_SECONDS:
             break
-        prompt = brainlib.build_prompt(sheet, max(1, int(left // 60)), complaint)
+        prompt = brainlib.build_prompt(sheet, minutes_to_ask_for(left), complaint)
         answer = brain.ask(prompt, brainlib.schema_for(kind), cfg['GASTON_MODEL'], left, state.run_dir)
         complaint = brainlib.check_answer(answer, kind, set(names))
         if complaint:
@@ -264,6 +270,8 @@ def rehearse(race_id, site, brain, cfg, state):
     """A full pick for a finished race, with that race and everything after it kept off the sheet."""
     site.login(cfg['GASTON_EMAIL'], cfg['GASTON_PASSWORD'])
     race = site.get(f'/api/races/{race_id}')
+    if race.get('status') not in ('completed', 'provisional'):
+        return 'rehearsal refused: that race has not finished'  # its pick must not be shown
     picker = site.get(f'/api/races/{race_id}/qualifying')
     history = recent_picks(site.get(OWN_PICKS['main']), site.get(OWN_PICKS['sprint']), before=race['race_date'])
     sheet = build_sheet(site, race, picker, history, state.notebook())
@@ -272,7 +280,7 @@ def rehearse(race_id, site, brain, cfg, state):
     kind = race['race_type']
     names = {d['id']: d['name'] for d in picker['drivers']}
     started = time.monotonic()
-    answer = brain.ask(brainlib.build_prompt(sheet, MODEL_SECONDS // 60), brainlib.schema_for(kind),
+    answer = brain.ask(brainlib.build_prompt(sheet, minutes_to_ask_for(MODEL_SECONDS)), brainlib.schema_for(kind),
                        cfg['GASTON_MODEL'], MODEL_SECONDS, state.run_dir)
     seconds = round(time.monotonic() - started)
     complaint = brainlib.check_answer(answer, kind, set(names))

@@ -13,5 +13,6 @@ TimeoutStartSec=15min
 #   cp scripts/systemd/gaston.service scripts/systemd/gaston.timer ~/.config/systemd/user/
 # Then the owner writes GASTON_EMAIL=... and GASTON_PASSWORD=... in ~/.config/gaston/env (chmod 600).
 #   python3 ~/.local/lib/gaston/gaston.py --check
+#   systemd-run --user --wait --pipe /usr/bin/python3 "$HOME/.local/lib/gaston/gaston.py" --check   # as the timer runs him
 #   python3 ~/.local/lib/gaston/gaston.py --rehearse RACE_ID   # a finished race; submits nothing
 #   systemctl --user daemon-reload && systemctl --user enable --now gaston.timer

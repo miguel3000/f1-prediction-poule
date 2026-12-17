@@ -146,7 +146,14 @@ class GastonTest(unittest.TestCase):
         self.assertIn('submitted', self.tick(site, brain))
         self.assertEqual(site.posts, [MAIN_POST])
         self.assertEqual(self.state.notebook(), 'x')
-        self.assertIn('6 minutes', brain.prompts[0])
+
+    def test_the_model_is_told_to_finish_well_before_it_is_stopped(self):
+        for minutes_to_start, told, stopped_after in ((15, 4, 360), (6.5, 3, 300), (5.5, 2, 240)):
+            with self.subTest(minutes_to_start=minutes_to_start):
+                brain = FakeBrain(MAIN_ANSWER)
+                self.tick(FakeSite([race(minutes_to_start, race_id=int(minutes_to_start * 10))]), brain)
+                self.assertIn(f'about {told} minutes', brain.prompts[0])
+                self.assertAlmostEqual(brain.timeouts[0], stopped_after, delta=2)
 
     def test_a_sprint_pick_has_eight_drivers_and_no_retirement(self):
         site = FakeSite([race(15, 'sprint')])
@@ -267,7 +274,7 @@ class GastonTest(unittest.TestCase):
         self.assertEqual((brain.checks, site.posts), (1, []))
 
     def test_a_rehearsal_submits_nothing_and_hides_the_result(self):
-        finished = {**race(-60 * 24 * 100), 'race_name': 'Old Grand Prix'}
+        finished = {**race(-60 * 24 * 100), 'race_name': 'Old Grand Prix', 'status': 'completed'}
         before = own_pick(status='completed', when='2026-01-01T13:00:00.000Z', name='GP before')
         itself = own_pick(status='completed', when=finished['race_date'], name='Old Grand Prix')
         site, brain = FakeSite([finished], main=[before, itself]), FakeBrain(MAIN_ANSWER)
@@ -280,6 +287,13 @@ class GastonTest(unittest.TestCase):
         self.assertIn('1. Racer01', text)
         self.assertIn('First retirement: Racer11', text)
         self.assertIn('On the sheet: order from grid; practice 1; qualifying yes; sprint qualifying none', text)
+
+    def test_a_rehearsal_refuses_a_race_that_has_not_finished(self):
+        site, brain = FakeSite([{**race(600), 'status': 'upcoming'}]), FakeBrain(MAIN_ANSWER)
+        text = gaston.rehearse(7, site, brain, CFG, self.state)
+        self.assertIn('not finished', text)
+        self.assertNotIn('Racer', text)
+        self.assertEqual((brain.prompts, site.posts), ([], []))
 
     def test_config_reads_keys_and_has_defaults(self):
         path = self.folder / 'env'

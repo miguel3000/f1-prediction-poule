@@ -125,6 +125,14 @@ test('ranking_is_by_points_with_ties_sharing_a_place_and_group_only_players_unra
   assert.equal(player(s, ghost).points, 999);
 });
 
+test('a_namesake_is_an_ordinary_player_in_the_recap', async () => {
+  await query('UPDATE users SET nickname = $1 WHERE id = $2', ['Gaston Mazzacane fan', bob.id]);
+  const s = await computeSeason(2025);
+  await query('UPDATE users SET nickname = $1 WHERE id = $2', ['Bob', bob.id]);
+  assert.equal(player(s, bob).isAi, false); // is_ai is what keeps the recap mail back
+  assert.equal(player(s, ai).isAi, true);
+});
+
 test('recap_numbers_follow_the_scoring_rule', async () => {
   const s = await computeSeason(2025);
   const a = player(s, alice).stats;
