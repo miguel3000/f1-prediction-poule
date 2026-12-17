@@ -41,3 +41,6 @@ backend/uploads/*
 # Testing
 coverage/
 .nyc_output/
+
+# Python caches
+__pycache__/
