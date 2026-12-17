@@ -22,6 +22,7 @@ import pitwallRoutes from './routes/pitwall';
 import tutorialRoutes from './routes/tutorial';
 import groupRoutes from './routes/groups';
 import seasonRecapRoutes from './routes/seasonRecap';
+import aiPlayerRoutes from './routes/aiPlayer';
 import { startLiveTimingIngest } from './services/liveTimingService';
 import { startEmailRetries } from './services/emailLog';
 import { pickLang, renderIndex } from './utils/seoMeta';
@@ -95,6 +96,7 @@ app.use('/api/pitwall', pitwallRoutes);
 app.use('/api/tutorial', tutorialRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/season-recap', seasonRecapRoutes);
+app.use('/api/ai-player', aiPlayerRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

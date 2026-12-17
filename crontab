@@ -22,6 +22,10 @@
 # Window starts an hour earlier than the other race-day jobs to catch early sprints (e.g. China ~03:00 UTC).
 */5 1-20 * * 0,6 /app/send-missed-prediction-reminders.sh
 
+# AI PLAYER: every minute on race weekends. Warns the owner when Gaston has not reported ready an hour
+# before a start, or has no pick 8 minutes before it.
+* * * * 6,0 /app/check-ai-player.sh
+
 # COPY MISSING PREDICTIONS: Check every 2 minutes on race days (Sat sprint + Sun main, 02:00-20:00 UTC)
 # Wide window covers early sprints (e.g. China ~03:00 UTC) through late-timezone races.
 # Copies last prediction for users who forgot to submit

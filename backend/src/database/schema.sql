@@ -262,6 +262,11 @@ CREATE TABLE IF NOT EXISTS starting_grid (
 -- Set once the admin has been told a race or sprint is about to start without a starting grid
 ALTER TABLE races ADD COLUMN IF NOT EXISTS grid_alert_sent BOOLEAN DEFAULT FALSE;
 
+-- The AI player: when it reported ready for this start, and which warnings the owner has had
+ALTER TABLE races ADD COLUMN IF NOT EXISTS ai_ready_at TIMESTAMP;
+ALTER TABLE races ADD COLUMN IF NOT EXISTS ai_ready_alert_sent BOOLEAN DEFAULT FALSE;
+ALTER TABLE races ADD COLUMN IF NOT EXISTS ai_pick_alert_sent BOOLEAN DEFAULT FALSE;
+
 -- Group play (private poules): groups, who is in them, and two per-player switches.
 -- plays_in_main: whether the player appears in the main poule (everyone does today).
 -- can_start_groups: whether the owner has allowed this player to start groups.

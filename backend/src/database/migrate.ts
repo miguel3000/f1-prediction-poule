@@ -233,6 +233,12 @@ const runMigration = async () => {
     await query(`ALTER TABLE races ADD COLUMN IF NOT EXISTS grid_alert_sent BOOLEAN DEFAULT FALSE`);
     console.log('starting_grid ensured.');
 
+    // The AI player's ready report and the warnings the owner has had (services/aiPlayerAlerts.ts)
+    await query(`ALTER TABLE races ADD COLUMN IF NOT EXISTS ai_ready_at TIMESTAMP`);
+    await query(`ALTER TABLE races ADD COLUMN IF NOT EXISTS ai_ready_alert_sent BOOLEAN DEFAULT FALSE`);
+    await query(`ALTER TABLE races ADD COLUMN IF NOT EXISTS ai_pick_alert_sent BOOLEAN DEFAULT FALSE`);
+    console.log('AI player columns ensured.');
+
     // Group play (private poules): two switches on users, the groups and their members
     console.log('Checking for group play tables and columns...');
     await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS plays_in_main BOOLEAN NOT NULL DEFAULT TRUE`);
