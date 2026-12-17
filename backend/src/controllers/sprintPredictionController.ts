@@ -4,13 +4,14 @@ import { sendPredictionConfirmation } from '../services/emailService';
 import { getExcludedDriverIds, DRIVER_NOT_RACING_ERROR } from '../services/driverExclusionService';
 import { predictionsAreOpen, NOT_OPEN_ERROR } from '../services/predictionWindow';
 import { aiPlayerId } from '../services/aiPlayer';
+import { getSeasonDriverIds, areDifferentDrivers, INVALID_POSITIONS_ERROR } from '../services/predictionDrivers';
 
 export const submitSprintPrediction = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).userId;
     const { raceId, positions } = req.body;
 
-    if (!raceId || !positions || positions.length !== 8) {
+    if (!raceId || !Array.isArray(positions) || positions.length !== 8) {
       return res.status(400).json({ error: 'Race ID and 8 positions are required for sprint predictions' });
     }
 
@@ -46,6 +47,12 @@ export const submitSprintPrediction = async (req: Request, res: Response) => {
       return res.status(400).json({ error: DRIVER_NOT_RACING_ERROR });
     }
 
+    // Eight different drivers of this season. What was checked (the numbers) is what gets stored.
+    const picks = positions.map(Number);
+    if (!areDifferentDrivers(picks, await getSeasonDriverIds(race.season))) {
+      return res.status(400).json({ error: INVALID_POSITIONS_ERROR });
+    }
+
     // Check if user already has a prediction for this race
     const existingPrediction = await query(
       'SELECT * FROM sprint_predictions WHERE user_id = $1 AND race_id = $2',
@@ -60,7 +67,7 @@ export const submitSprintPrediction = async (req: Request, res: Response) => {
           position_5 = $5, position_6 = $6, position_7 = $7, position_8 = $8,
           submitted_at = CURRENT_TIMESTAMP
          WHERE user_id = $9 AND race_id = $10`,
-        [...positions, userId, raceId]
+        [...picks, userId, raceId]
       );
     } else {
       // Create new prediction
@@ -69,17 +76,17 @@ export const submitSprintPrediction = async (req: Request, res: Response) => {
           (user_id, race_id, position_1, position_2, position_3, position_4,
            position_5, position_6, position_7, position_8)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-        [userId, raceId, ...positions]
+        [userId, raceId, ...picks]
       );
     }
 
     // Get driver names/teams for confirmation email
     const driverResult = await query(
       'SELECT id, name, team FROM drivers WHERE id = ANY($1)',
-      [positions]
+      [picks]
     );
     const driverMap = new Map(driverResult.rows.map((d: any) => [d.id, d]));
-    const driverPicks = positions
+    const driverPicks = picks
       .map((id: number) => driverMap.get(id))
       .filter(Boolean)
       .map((d: any) => ({ driverName: d.name, team: d.team }));
@@ -93,7 +100,7 @@ export const submitSprintPrediction = async (req: Request, res: Response) => {
       await sendPredictionConfirmation(user.email, user.nickname, `${race.race_name} (Sprint)`, driverPicks, undefined, user.language);
     }
 
-    res.json({ message: 'Sprint prediction submitted successfully', raceId, positions });
+    res.json({ message: 'Sprint prediction submitted successfully', raceId, positions: picks });
   } catch (error) {
     console.error('Submit sprint prediction error:', error);
     res.status(500).json({ error: 'Failed to submit sprint prediction' });

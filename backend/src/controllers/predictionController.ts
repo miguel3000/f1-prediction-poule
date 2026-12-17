@@ -5,13 +5,14 @@ import { sendPredictionConfirmation } from '../services/emailService';
 import { getExcludedDriverIds, DRIVER_NOT_RACING_ERROR } from '../services/driverExclusionService';
 import { predictionsAreOpen, NOT_OPEN_ERROR } from '../services/predictionWindow';
 import { aiPlayerId } from '../services/aiPlayer';
+import { getSeasonDriverIds, areDifferentDrivers, INVALID_POSITIONS_ERROR } from '../services/predictionDrivers';
 
 export const submitPrediction = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).userId;
     const { raceId, positions, dnfPick } = req.body;
 
-    if (!raceId || !positions || positions.length !== 10) {
+    if (!raceId || !Array.isArray(positions) || positions.length !== 10) {
       return res.status(400).json({ error: 'Race ID and 10 positions are required' });
     }
 
@@ -53,6 +54,17 @@ export const submitPrediction = async (req: Request, res: Response) => {
       return res.status(400).json({ error: DRIVER_NOT_RACING_ERROR });
     }
 
+    // Ten different drivers of this season. What was checked (the numbers) is what gets stored.
+    // The first-retirement pick may name one of the ten again.
+    const seasonDrivers = await getSeasonDriverIds(race.season);
+    const picks = positions.map(Number);
+    if (!areDifferentDrivers(picks, seasonDrivers)) {
+      return res.status(400).json({ error: INVALID_POSITIONS_ERROR });
+    }
+    if (!seasonDrivers.has(dnfPickId)) {
+      return res.status(400).json({ error: 'Invalid DNF pick' });
+    }
+
     // Check if user already has a prediction for this race
     const existingPrediction = await query(
       'SELECT * FROM predictions WHERE user_id = $1 AND race_id = $2',
@@ -68,7 +80,7 @@ export const submitPrediction = async (req: Request, res: Response) => {
           dnf_pick = $11,
           submitted_at = CURRENT_TIMESTAMP
          WHERE user_id = $12 AND race_id = $13`,
-        [...positions, dnfPickId, userId, raceId]
+        [...picks, dnfPickId, userId, raceId]
       );
     } else {
       // Create new prediction
@@ -77,18 +89,18 @@ export const submitPrediction = async (req: Request, res: Response) => {
           (user_id, race_id, position_1, position_2, position_3, position_4, position_5,
            position_6, position_7, position_8, position_9, position_10, dnf_pick)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
-        [userId, raceId, ...positions, dnfPickId]
+        [userId, raceId, ...picks, dnfPickId]
       );
     }
 
     // Get driver names/teams for confirmation email (single query instead of N queries)
-    const allDriverIds = dnfPickId != null ? [...positions, dnfPickId] : positions;
+    const allDriverIds = [...picks, dnfPickId];
     const driverResult = await query(
       'SELECT id, name, team FROM drivers WHERE id = ANY($1)',
       [allDriverIds]
     );
     const driverMap = new Map(driverResult.rows.map((d: any) => [d.id, d]));
-    const driverPicks = positions
+    const driverPicks = picks
       .map((id: number) => driverMap.get(id))
       .filter(Boolean)
       .map((d: any) => ({ driverName: d.name, team: d.team }));
@@ -103,7 +115,7 @@ export const submitPrediction = async (req: Request, res: Response) => {
       await sendPredictionConfirmation(user.email, user.nickname, race.race_name, driverPicks, dnfPickName, user.language);
     }
 
-    res.json({ message: 'Prediction submitted successfully', raceId, positions });
+    res.json({ message: 'Prediction submitted successfully', raceId, positions: picks });
   } catch (error) {
     console.error('Submit prediction error:', error);
     res.status(500).json({ error: 'Failed to submit prediction' });

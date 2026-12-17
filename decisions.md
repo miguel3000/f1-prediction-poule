@@ -112,6 +112,10 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   driver who does not start therefore scores nothing and is not replaced; if nobody retires, nobody
   gets the bonus. The Rules page ("DNF and DNS: what they mean") and the FAQ say so in both
   languages: change them together with `resultStatus.ts`.
+- **One position, one driver.** Both prediction endpoints refuse positions that are not all different
+  drivers of the race's season, and the main one a first-retirement pick that is not of that season
+  (`services/predictionDrivers.ts`). The first-retirement pick may name a driver from the positions.
+  The error names no driver.
 - Predictions lock `PREDICTION_LOCK_MINUTES` before the start (default 1). A missed-prediction
   reminder goes out about 1 hour before; if a player still has nothing, their last prediction of the
   same season is copied in and they are told exactly what was copied. The copy also takes their last
@@ -793,3 +797,4 @@ Why: <two or three lines, sources named>
 | 2026-12-10 | The Pitlane loads a season's calendar and drivers from OpenF1 when Jolpi has none yet; the drivers are the previous season's grid, marked provisional, until the first session of the season has run; no emoji in the Pitlane (the checkered flag icon replaces the flag) | The owner asked to load the 2027 calendar and drivers from OpenF1. OpenF1 has all 24 rounds but no 2027 entry list, and Jolpi had neither |
 | 2026-12-10 | The first weekend of a season is closed to predictions until 3 days before its race; until then the homepage keeps the podium and a countdown, even with the calendar loaded | The owner wanted a celebration of last season's winners and a big countdown, not a prediction screen months ahead; loading the calendar early had flipped the homepage to round 1 |
 | 2026-12-17 | Gaston plays by himself: an agent on the Pi makes and submits his pick from 15 minutes before every start, he can win season awards from 2027, and the owner is warned when he is not ready or has no pick | The owner wants a rival who plays by himself and can win, deciding as late as possible with all the data he needs |
+| 2026-12-17 | The prediction endpoints refuse a driver named twice and drivers who are not of the race's season | Scoring judges each position on its own, so a hand-made request could score one driver several times; the web form could not produce it |
