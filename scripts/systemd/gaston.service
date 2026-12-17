@@ -1,0 +1,17 @@
+[Unit]
+Description=Gaston, the AI player of Poule Position
+
+[Service]
+Type=oneshot
+# An installed copy, not the checkout: a deploy or a rollback must not change him by surprise.
+ExecStart=/usr/bin/python3 %h/.local/lib/gaston/gaston.py
+# A pick is at most two model runs that end before the lock; this only catches a hung process.
+TimeoutStartSec=15min
+# Install on the Pi, from the checkout (repeat the second line after changing a script):
+#   mkdir -p ~/.local/lib/gaston ~/.local/share/gaston/run ~/.config/gaston ~/.config/systemd/user
+#   install -m 700 -t ~/.local/lib/gaston scripts/gaston/{gaston,brain,site_client}.py
+#   cp scripts/systemd/gaston.service scripts/systemd/gaston.timer ~/.config/systemd/user/
+# Then the owner writes GASTON_EMAIL=... and GASTON_PASSWORD=... in ~/.config/gaston/env (chmod 600).
+#   python3 ~/.local/lib/gaston/gaston.py --check
+#   python3 ~/.local/lib/gaston/gaston.py --rehearse RACE_ID   # a finished race; submits nothing
+#   systemctl --user daemon-reload && systemctl --user enable --now gaston.timer

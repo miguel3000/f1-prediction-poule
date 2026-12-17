@@ -1,0 +1,9 @@
+[Unit]
+Description=Let Gaston look every minute whether it is his turn
+
+[Timer]
+OnCalendar=*:*:00
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

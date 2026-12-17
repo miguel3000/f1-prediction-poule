@@ -145,11 +145,21 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   minutes before a start, the admin gets one email and the list keeps the qualifying order.
   Penalties announced after the page was last read and before the feed arrives are not reflected
   until the feed does. Scoring is unaffected: you predict finishing positions.
-- **Gaston Mazzacane -ai-** is the AI player. When the user types **PREDICTION**, give his pick for
-  the next race straight away, no questions: figure out which race, research real form and any
-  qualifying already driven, give the ordered list (top 10 plus a first-retirement pick for a
-  main race, top 8 for a sprint) and cite what you found. The user enters it themselves and says
-  "Done, form filled". If it is unclear whether they want the sprint or the main race, ask that one thing.
+- **Gaston Mazzacane -ai-** is the AI player and plays by himself (`scripts/gaston/`, a systemd user
+  timer on the Pi). About two hours before each start he checks that he can log in and that Claude
+  answers, and reports that to the app. From 15 minutes before the start he collects the data (grid
+  or qualifying, practice, standings, his recent picks, his notebook), searches the web for what he
+  wants to know, and submits through the same API as any player. A complete pick that is already
+  there is left alone unless one of its drivers is ruled out. The owner gets a mail when he has not
+  reported ready (65 to 20 minutes before a start) or has no pick (8 to 2 minutes before). He gets no
+  confirmation or reminder mail, and no log or mail names a driver in his pick: the owner plays
+  against him. The model that picks can search and read the web and nothing else: no shell, files,
+  database, admin access or password.
+- **PREDICTION** is the fallback by hand. When the user types it, give Gaston's pick for the next
+  race straight away, no questions: figure out which race, research real form and any qualifying
+  already driven, give the ordered list (top 10 plus a first-retirement pick for a main race, top 8
+  for a sprint) and cite what you found. The user enters it themselves and says "Done, form filled".
+  If it is unclear whether they want the sprint or the main race, ask that one thing.
 - **Seasons**: a player's points are never stored as a running total. A season's total is summed from
   `points_earned` of that season's predictions and sprint predictions (`services/seasonPoints.ts`), so
   scoring a race can never mix seasons and nothing has to be reset. `services/season.ts` says which
@@ -247,7 +257,8 @@ main podium, awards and standings (their place stays empty; their own recap does
   freeze needs `--replace`, which is refused once a recap mail has gone out. A penalty that lands
   after that does not change the frozen numbers.
 - Ranks are 1, 1, 3 style among main-poule players with at least one prediction. The AI player is
-  ranked but wins no award and gets no mail. Players who never predicted have no recap.
+  ranked and, from the 2027 freeze on, wins awards like anyone else; he gets no mail. Players who
+  never predicted have no recap.
 - Awards, ties shared, every scored prediction counts (auto-copies included, the owner's choice):
   race of the season (highest score in one Grand Prix), sharpshooter (highest share of exact
   positions, at least 5 predictions), race pace (highest average per Grand Prix, at least 5), winner
@@ -684,6 +695,10 @@ Why: <two or three lines, sources named>
 
 ## 9. Open items and known gaps
 
+- **Gaston's agent is built but not installed on the Pi.** Until it is, he only plays when the user
+  asks for a PREDICTION and enters it. To do: push and deploy, the owner puts Gaston's password in
+  the config file, install (commands in `scripts/systemd/gaston.service`), `--check`, a rehearsal,
+  enable the timer; then watch the first sprint he picks (Bahrain, 13 March 2027).
 - Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails, season recap) have not been
   read by a native speaker.
 - `f1.miguelm.nl` redirects to `pouleposition.nl`; the user removes the DNS record and the tunnel
@@ -772,3 +787,4 @@ Why: <two or three lines, sources named>
 | 2026-12-10 | Design review: page titles in Bebas Neue through one `PageTitle`; text of at least 11 px; tap targets of 40 px; no emoji markers; Stats cards in the yellow-bar pattern; a prediction screen shows when it locks; every menu destination has its own icon | A review of the whole site on desktop and phones found these as inconsistent with the brand rules in section 5 |
 | 2026-12-10 | The Pitlane loads a season's calendar and drivers from OpenF1 when Jolpi has none yet; the drivers are the previous season's grid, marked provisional, until the first session of the season has run; no emoji in the Pitlane (the checkered flag icon replaces the flag) | The owner asked to load the 2027 calendar and drivers from OpenF1. OpenF1 has all 24 rounds but no 2027 entry list, and Jolpi had neither |
 | 2026-12-10 | The first weekend of a season is closed to predictions until 3 days before its race; until then the homepage keeps the podium and a countdown, even with the calendar loaded | The owner wanted a celebration of last season's winners and a big countdown, not a prediction screen months ahead; loading the calendar early had flipped the homepage to round 1 |
+| 2026-12-17 | Gaston plays by himself: an agent on the Pi makes and submits his pick from 15 minutes before every start, he can win season awards from 2027, and the owner is warned when he is not ready or has no pick | The owner wants a rival who plays by himself and can win, deciding as late as possible with all the data he needs |

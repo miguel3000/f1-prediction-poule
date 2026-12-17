@@ -128,6 +128,7 @@ npm run predictions:remind-missed # Email users who haven't predicted, 1h before
 │   │   └── main.tsx                 # Entry point
 │   └── tailwind.config.js
 ├── skills/                          # project skills for repeatable jobs (one folder each, SKILL.md); .claude/skills links here
+├── scripts/gaston/                  # Gaston the AI player: runs on the Pi, not in Docker (Python, standard library; tests: python3 -m unittest discover -s scripts/gaston)
 ├── tools/circuit-maps/              # builds backend/src/data/circuits.ts and frontend/public/circuits/*.png (see decisions.md "Circuit data")
 ├── frontend/vite.seo.ts             # build step: writes dist/seo-content.json from frontend/src/seo/outline.ts (text of the public pages for bots without JavaScript; see decisions.md section 5)
 ├── tools/email-images/              # builds frontend/public/email-checkers.png (the flag strip in the race weekend preview)
@@ -189,6 +190,7 @@ All routes prefixed with `/api`:
 - `/predictions` - Main race predictions (authenticated)
 - `/sprint-predictions` - Sprint predictions (authenticated)
 - `/leaderboard` - Rankings
+- `/ai-player/ready` - Gaston reports before a race that he can play (his account only)
 - `/players/:id/predictions` - One player's predictions against the results, per poule and season (authenticated)
 - `/stats` - Practice, qualifying, race results
 - `/upload` - Avatar uploads
@@ -221,6 +223,8 @@ Automated via crontab in Docker:
 - **Starting grid**: every 5 min; every 15th minute it reads formula1.com's starting-grid page for a start 75 min to 30 h away, and OpenF1 as a fallback within 3 h of the start (the live feed fills it in the last hour)
 - **Race weekend preview**: hourly on Thursdays 08:00-20:00 UTC; mails each player who has not had it yet the schedule (Dutch time), their missing predictions and the circuit, for the main race starting within 4 days; does nothing while the Pitlane switch is off
 - **Weekend flags**: every 10 min; works from 6 days before a main race until 7 days after it, Check now in the Pitlane at any time (reads the FIA decision documents, emails the owner what probably changes predictions)
+- **AI player warnings**: every minute on Saturdays and Sundays; mails the owner when Gaston has not reported ready or has no pick close to a start
+- **Gaston, the AI player** (on the Pi itself, not in Docker): every minute, systemd user timer `gaston`; see `scripts/gaston/` and `decisions.md` "The game"
 - **Database backup** (on the Pi itself, not in Docker): 03:30 Dutch time, systemd user timer `f1-backup`; see `scripts/systemd/f1-backup.timer` and `decisions.md` "Privacy"
 
 ## Common Tasks
