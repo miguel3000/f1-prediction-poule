@@ -16,3 +16,4 @@ TimeoutStartSec=15min
 #   systemd-run --user --wait --pipe /usr/bin/python3 "$HOME/.local/lib/gaston/gaston.py" --check   # as the timer runs him
 #   python3 ~/.local/lib/gaston/gaston.py --rehearse RACE_ID   # a finished race; submits nothing
 #   systemctl --user daemon-reload && systemctl --user enable --now gaston.timer
+# His log: journalctl _SYSTEMD_USER_UNIT=gaston.service

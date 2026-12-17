@@ -701,13 +701,12 @@ Why: <two or three lines, sources named>
 
 ## 9. Open items and known gaps
 
-- **Gaston's agent is built but not installed on the Pi.** Until it is, he only plays when the user
-  asks for a PREDICTION and enters it. To do: push and deploy, the owner puts Gaston's password in
-  the config file, install (commands in `scripts/systemd/gaston.service`), `--check`, a rehearsal,
-  enable the timer; then watch the first sprint he picks (Bahrain, 13 March 2027). At install also
-  check that his nickname is exactly `Gaston Mazzacane -ai-`, and whether the locked-down Claude can
-  fetch pages on the home network (ask it for `http://127.0.0.1:5000/health` and the Home Assistant
-  address); if it can, block or drop page fetching.
+- **Gaston's agent runs on the Pi since 2026-12-17 and has not played a real race yet.** Watch the
+  first sprint he picks (Bahrain, 13 March 2027). His log: `journalctl _SYSTEMD_USER_UNIT=gaston.service`
+  (`journalctl --user` finds nothing on this Pi). Tested at install: the model can search and fetch;
+  `localhost` is refused and plain `http://` addresses at home are tried as `https://`, so it got no
+  content from them (home services with real HTTPS were not tested). In both rehearsals, on finished
+  races, it answered in 4 seconds without searching.
 - Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails, season recap) have not been
   read by a native speaker.
 - `f1.miguelm.nl` redirects to `pouleposition.nl`; the user removes the DNS record and the tunnel
