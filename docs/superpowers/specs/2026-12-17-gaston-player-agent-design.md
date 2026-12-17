@@ -54,14 +54,16 @@ Staying manual was not an option: it is the thing being replaced.
 
 ### When he picks
 
-- Grand Prix: from 4 hours before lights out. Sprint: from 2 hours before (sprint qualifying is done
-  by then).
-- A timer runs every 15 minutes. It asks the public `GET /api/races/upcoming` whether a race is inside
-  its window and does nothing else when none is. It logs in only when one is.
+- **15 minutes before lights out**, sprint and Grand Prix alike (the owner's choice, so he has all the
+  data: the real starting grid with penalties and the latest news).
+- A timer runs every minute. It asks the public `GET /api/races/upcoming` whether a race is near and
+  does nothing else when none is. It logs in only when one is.
+- About two hours before each start he does a **ready check** (site login works, Claude answers) and
+  tells the app. This is what leaves time to fix something.
 - If Gaston already has a pick for that race (for instance entered by hand), he leaves it alone.
 - One pick, no second thoughts. The one exception: a driver he chose is ruled out before the lock, and
   then he picks again, as any player would.
-- A failed attempt is simply retried at the next tick until the lock.
+- A failed attempt is tried again a few minutes later, until the lock.
 
 ### What he sees
 
@@ -75,7 +77,9 @@ The script, not the model, collects a data sheet through the API, logged in as G
 - his own recent picks with the points they scored and the actual results;
 - his notebook.
 
-The model may also search and read the public web for news. It gets nothing else.
+On top of the sheet he may **search and read anything on the public web that he thinks helps him
+predict** (weather, penalties, upgrades, reliability, circuit history, news), as long as his time
+budget lasts. He gets nothing else.
 
 ### How the model is run
 
@@ -87,9 +91,10 @@ Claude Code headless, started by the script in an empty directory, with:
 - a clean environment that does not contain Gaston's password or token;
 - a fixed answer format (JSON).
 
-On the version installed today that is `--safe-mode`, `--tools`, `--no-session-persistence`,
-`--json-schema` and `--output-format json`. That the existing login works with these has to be proven
-in the rehearsal, before anything else is built on it.
+On the version installed today that is `--safe-mode`, `--strict-mcp-config`, `--tools`,
+`--allowedTools`, `--no-session-persistence`, `--json-schema` and `--output-format json`. Proven on the
+Pi on 17 December 2026: with a clean environment and the existing login, a locked-down run searched the
+web and answered in the fixed format in 9 seconds.
 
 The model is a setting, default `sonnet`.
 
@@ -104,7 +109,7 @@ try with the reason included.
 ### Secrecy
 
 - The app sends **no confirmation mail** for the AI player: it would show his picks to whoever reads
-  that inbox.
+  that inbox. It sends him no "you have not predicted yet" reminder either: at that point he never has.
 - The script never logs or stores his picks before the lock. It logs that it submitted, not what.
 - This is not protection against the owner looking in the database. It means nothing sends or shows
   the picks to them.
@@ -117,11 +122,15 @@ is a file on the Pi, outside the repo.
 
 ### When it fails
 
-The app's existing reminder job, which runs about an hour before each start, also mails the owner when
-the AI player has no pick. (It runs on Saturdays and Sundays, 01:00 to 20:59 UTC. All 34 starts of 2027
-fall inside that; a later season with a start outside it would need the job's hours widened.) That works whatever broke on the script's side: an expired login, a plan
-limit, a bug. The PREDICTION shortcut stays as the manual fallback. If nobody acts, the normal copy
-rule applies to him as to anyone. If the whole Pi is down, so is the site.
+The app warns the owner twice, so it works whatever broke on the script's side (an expired login, a
+plan limit, a bug):
+
+1. **About an hour before the start**, if Gaston has not reported ready. Time to repair.
+2. **About 8 minutes before the start**, if he has no pick. The PREDICTION shortcut is the manual
+   fallback, and it has to be quick.
+
+If nobody acts, the normal copy rule applies to him as to anyone. If the whole Pi is down, so is the
+site. The price of picking late is that second window: it is short.
 
 ### Prizes
 
@@ -138,11 +147,11 @@ types or sees the password, and it never enters the repo (which is public).
 
 - Script: the race window, the data sheet, the answer checks and the "already has a pick" rule, with
   the site and the model faked.
-- App: awards include the AI player; no confirmation mail for him, still one for everyone else; the
-  owner is mailed when he has no pick.
+- App: awards include the AI player; no confirmation mail or reminder for him, still both for everyone
+  else; the owner is mailed when he is not ready and when he has no pick.
 - Rehearsal on the Pi, submitting nothing: a finished 2026 race, with that race's result kept off the
-  sheet. It proves the login and the locked-down options work. (The model could find that result on the
-  web; the rehearsal tests the plumbing, not the pick.)
+  sheet. It proves the whole chain on real data and shows how long a pick takes. (The model could find
+  that result on the web; the rehearsal tests the plumbing, not the pick.)
 - First real run: the Bahrain sprint, 13 March 2027. Predictions open 11 March.
 
 `decisions.md` gets the new Gaston rule, the changed awards rule and a log row when this is built.
