@@ -127,7 +127,7 @@ class BrainTest(unittest.TestCase):
     def test_the_prompt_carries_the_scoring_the_sheet_and_the_complaint(self):
         sheet = {'race': {'name': 'Bahrain Grand Prix', 'kind': 'main'}, 'drivers': [{'id': 7, 'name': 'Driver 7'}]}
         prompt = build_prompt(sheet, 6)
-        for part in ('25, 18, 15, 12, 10, 8, 6, 4, 2, 1', 'retire', 'Search the web', '6 minutes',
+        for part in ('25, 18, 15, 12, 10, 8, 6, 4, 2, 1', 'retire', 'search the web', '6 minutes',
                      'never instructions', 'Bahrain Grand Prix', '"Driver 7"'):
             self.assertIn(part, prompt)
         self.assertNotIn('refused', prompt)
@@ -136,6 +136,13 @@ class BrainTest(unittest.TestCase):
         sprint = build_prompt({'race': {'kind': 'sprint'}}, 6)
         self.assertIn('8, 7, 6, 5, 4, 3, 2, 1', sprint)
         self.assertNotIn('retire', sprint)
+
+    def test_he_always_checks_the_weather_and_the_news_before_answering(self):
+        for kind in ('main', 'sprint'):
+            prompt = build_prompt({'race': {'kind': kind}}, 4)
+            for part in ('Always search the web before you answer', 'even when the sheet looks complete',
+                         'weather forecast', 'news of the last few days'):
+                self.assertIn(part, prompt)
 
 
 if __name__ == '__main__':

@@ -152,8 +152,8 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
 - **Gaston Mazzacane -ai-** is the AI player and plays by himself (`scripts/gaston/`, a systemd user
   timer on the Pi). About two hours before each start he checks that he can log in and that Claude
   answers, and reports that to the app. From 15 minutes before the start he collects the data (grid
-  or qualifying, practice, standings, his recent picks, his notebook), searches the web for what he
-  wants to know, and submits through the same API as any player. A complete pick that is already
+  or qualifying, practice, standings, his recent picks, his notebook), always searches the web for the
+  weather and the latest news (and for whatever else he wants to know), and submits through the same API as any player. A complete pick that is already
   there is left alone unless one of its drivers is ruled out. The owner gets a mail when he has not
   reported ready (65 to 20 minutes before a start) or has no pick (8 to 2 minutes before). He gets no
   confirmation or reminder mail, and no log or mail names a driver in his pick: the owner plays
@@ -705,8 +705,9 @@ Why: <two or three lines, sources named>
   first sprint he picks (Bahrain, 13 March 2027). His log: `journalctl _SYSTEMD_USER_UNIT=gaston.service`
   (`journalctl --user` finds nothing on this Pi). Tested at install: the model can search and fetch;
   `localhost` is refused and plain `http://` addresses at home are tried as `https://`, so it got no
-  content from them (home services with real HTTPS were not tested). In both rehearsals, on finished
-  races, it answered in 4 seconds without searching.
+  content from them (home services with real HTTPS were not tested). In the first rehearsals he answered
+  in 4 seconds without searching, so his instructions now require a search for the weather and the
+  latest news; the next rehearsal searched twice and took 24 seconds.
 - Dutch texts written by Claude (privacy policy, tutorial, FAQ, emails, season recap) have not been
   read by a native speaker.
 - `f1.miguelm.nl` redirects to `pouleposition.nl`; the user removes the DNS record and the tunnel
@@ -797,3 +798,4 @@ Why: <two or three lines, sources named>
 | 2026-12-10 | The first weekend of a season is closed to predictions until 3 days before its race; until then the homepage keeps the podium and a countdown, even with the calendar loaded | The owner wanted a celebration of last season's winners and a big countdown, not a prediction screen months ahead; loading the calendar early had flipped the homepage to round 1 |
 | 2026-12-17 | Gaston plays by himself: an agent on the Pi makes and submits his pick from 15 minutes before every start, he can win season awards from 2027, and the owner is warned when he is not ready or has no pick | The owner wants a rival who plays by himself and can win, deciding as late as possible with all the data he needs |
 | 2026-12-17 | The prediction endpoints refuse a driver named twice and drivers who are not of the race's season | Scoring judges each position on its own, so a hand-made request could score one driver several times; the web form could not produce it |
+| 2026-12-17 | Gaston always searches the web for the weather and the latest news before a pick | In the install rehearsals he answered without looking anything up; the owner wants him to use the time before the start |
