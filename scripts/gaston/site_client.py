@@ -52,7 +52,9 @@ class Site:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 status, raw = response.status, response.read()
         except urllib.error.HTTPError as error:
-            raise SiteError(error.code, _reason(error.read())) from None
+            with error:
+                reason = _reason(error.read())
+            raise SiteError(error.code, reason) from None
         except (urllib.error.URLError, OSError) as error:
             raise SiteError(0, str(getattr(error, 'reason', error))) from None
         try:
