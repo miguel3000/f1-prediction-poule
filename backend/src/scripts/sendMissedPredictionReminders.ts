@@ -1,6 +1,7 @@
 import { query } from '../config/database';
 import { sendMissedPredictionReminder } from '../services/emailService';
 import { findSourcePrediction } from '../services/autoFillService';
+import { usersMissingPrediction } from '../services/reminderService';
 import { getExcludedDriverIds, usesExcludedDriver } from '../services/driverExclusionService';
 import { maskedError } from '../utils/maskAddresses';
 
@@ -36,23 +37,15 @@ async function sendMissedPredictionReminders() {
 
     for (const race of races) {
       const isSprint = race.race_type === 'sprint';
-      const predictionTable = isSprint ? 'sprint_predictions' : 'predictions';
       console.log(`[CRON] Checking missing ${isSprint ? 'sprint ' : ''}predictions for ${race.race_name} (Round ${race.round})...`);
 
-      const usersWithoutPrediction = await query(
-        `SELECT u.id, u.nickname, u.email, u.language
-         FROM users u
-         WHERE NOT EXISTS (
-           SELECT 1 FROM ${predictionTable} p WHERE p.user_id = u.id AND p.race_id = $1
-         )`,
-        [race.id]
-      );
+      const usersWithoutPrediction = await usersMissingPrediction(race.id, isSprint);
 
-      console.log(`[CRON] ${usersWithoutPrediction.rows.length} user(s) still need to predict for ${race.race_name}`);
+      console.log(`[CRON] ${usersWithoutPrediction.length} user(s) still need to predict for ${race.race_name}`);
 
       const notRacing = await getExcludedDriverIds(race.season, race.round);
 
-      for (const user of usersWithoutPrediction.rows) {
+      for (const user of usersWithoutPrediction) {
         try {
           // The same question the copy job asks at the lock
           const source = await findSourcePrediction(user.id, isSprint, race);

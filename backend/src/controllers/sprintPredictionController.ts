@@ -3,6 +3,7 @@ import { query } from '../config/database';
 import { sendPredictionConfirmation } from '../services/emailService';
 import { getExcludedDriverIds, DRIVER_NOT_RACING_ERROR } from '../services/driverExclusionService';
 import { predictionsAreOpen, NOT_OPEN_ERROR } from '../services/predictionWindow';
+import { aiPlayerId } from '../services/aiPlayer';
 
 export const submitSprintPrediction = async (req: Request, res: Response) => {
   try {
@@ -87,8 +88,10 @@ export const submitSprintPrediction = async (req: Request, res: Response) => {
     const userResult = await query('SELECT nickname, email, language FROM users WHERE id = $1', [userId]);
     const user = userResult.rows[0];
 
-    // Send confirmation email
-    await sendPredictionConfirmation(user.email, user.nickname, `${race.race_name} (Sprint)`, driverPicks, undefined, user.language);
+    // Send confirmation email. Not to the AI player: it would show its pick before the lock.
+    if (userId !== (await aiPlayerId())) {
+      await sendPredictionConfirmation(user.email, user.nickname, `${race.race_name} (Sprint)`, driverPicks, undefined, user.language);
+    }
 
     res.json({ message: 'Sprint prediction submitted successfully', raceId, positions });
   } catch (error) {
