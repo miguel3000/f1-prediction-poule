@@ -5,7 +5,7 @@ import { sendGroupError } from './groupController';
 import { GroupError } from '../services/groupService';
 import { isDnfStatus } from '../utils/resultStatus';
 import { seasonFromQuery } from '../services/season';
-import { seasonPointsCte, getSeasonTotals } from '../services/seasonPoints';
+import { seasonPointsCte, getSeasonTotals, getRaceTotals } from '../services/seasonPoints';
 
 // Which poule a request is about (?poule=main or a group id); see services/pouleScope.ts
 const pouleOf = (req: Request): string | undefined => (typeof req.query.poule === 'string' ? req.query.poule : undefined);
@@ -201,8 +201,22 @@ export const getSeasonHistory = async (req: Request, res: Response) => {
       usersMap.get(row.user_id)!.points_per_race.push(parseInt(row.points_earned));
     }
 
+    // Champion points, once the season freeze has written them, are one more step after the last race
+    const champions = await query(
+      `SELECT user_id, driver_points + team_points AS points FROM season_picks
+       WHERE season = $2 AND user_id = ANY($1) AND driver_points + team_points > 0`,
+      [scope.userIds, season]
+    );
+    const races = Array.from(racesMap.values());
+    if (champions.rows.length > 0 && races.length > 0) {
+      const last = races[races.length - 1];
+      races.push({ id: 0, name: 'Champions', country: '', date: last.date, race_type: 'champions', round: last.round });
+      const points = new Map(champions.rows.map((r: any) => [r.user_id, Number(r.points)]));
+      for (const user of usersMap.values()) user.points_per_race.push(points.get(user.id) ?? 0);
+    }
+
     res.json({
-      races: Array.from(racesMap.values()),
+      races,
       users: Array.from(usersMap.values())
     });
   } catch (error) {
@@ -249,6 +263,7 @@ export const getPlayerStats = async (req: Request, res: Response) => {
       query(`SELECT id, nickname FROM users WHERE id = ANY($1)`, [scope.userIds]),
     ]);
     const seasonTotals = await getSeasonTotals(scope.userIds, season);
+    const raceTotals = await getRaceTotals(scope.userIds, season); // the average is per race
 
     // resultsByRace[kind][raceId] -> [{ driver_id, position }]
     const resultsByRace: Record<'main' | 'sprint', Map<number, { driver_id: number; position: number }[]>> = {
@@ -340,7 +355,7 @@ export const getPlayerStats = async (req: Request, res: Response) => {
         nickname: user.nickname,
         total_points: total,
         predictions_made: agg.predictionsMade,
-        avg_points_per_race: Math.round((total / agg.predictionsMade) * 10) / 10,
+        avg_points_per_race: Math.round(((raceTotals.get(user.id) ?? 0) / agg.predictionsMade) * 10) / 10,
         accuracy_pct: agg.positionsGuessed > 0 ? Math.round((agg.exactPicks / agg.positionsGuessed) * 1000) / 10 : 0,
         exact_picks: agg.exactPicks,
         current_streak: currentStreak,
