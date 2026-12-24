@@ -371,3 +371,17 @@ CREATE TABLE IF NOT EXISTS season_recap_log (
   sent_at TIMESTAMPTZ,
   PRIMARY KEY (season, user_id)
 );
+
+-- The champion pick: the drivers' and constructors' champion a player names before the season
+-- (decisions.md, "Champion picks"). It stores who was picked, not a drivers row, so a driver sync
+-- cannot delete or move it. The points stay 0 until the season freeze.
+CREATE TABLE IF NOT EXISTS season_picks (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  season INTEGER NOT NULL,
+  driver_name VARCHAR(255) NOT NULL,
+  team_key VARCHAR(50) NOT NULL,
+  driver_points INTEGER NOT NULL DEFAULT 0,
+  team_points INTEGER NOT NULL DEFAULT 0,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, season)
+);

@@ -2,6 +2,7 @@ import { getClient, query } from '../config/database';
 import * as openF1Service from './openF1Service';
 import type { OpenF1Driver, OpenF1Meeting, OpenF1Session } from './openF1Service';
 import { isTesting } from './calendarLoad';
+import { nameKey } from '../utils/driverName';
 
 // The drivers of a season, from OpenF1.
 //
@@ -96,9 +97,7 @@ const realDeps: RosterDeps = {
 const COMPLETE_GRID = 18;
 
 // A driver is the person, not the number on the car: predictions point at his row. Names are compared
-// without capitals and accents ("CAMARA" and "Câmara" are one driver).
-const nameKey = (name: string): string => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toUpperCase().trim();
-
+// with nameKey (utils/driverName.ts).
 // Gives the season's rows the car numbers of this list (a champion handing back #1, say), so the rows
 // keep their ids. In two steps, inside one transaction, because two drivers may swap numbers.
 // Left alone: a driver with a stored result, grid or qualifying time, because results are matched by

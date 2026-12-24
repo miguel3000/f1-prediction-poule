@@ -377,6 +377,23 @@ const runMigration = async () => {
     `);
     console.log('season snapshot tables ensured.');
 
+    // The champion pick (decisions.md, "Champion picks"): who each player named as champion, one row
+    // per season. The points stay 0 until the season freeze writes them.
+    console.log('Checking for season_picks table...');
+    await query(`
+      CREATE TABLE IF NOT EXISTS season_picks (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        season INTEGER NOT NULL,
+        driver_name VARCHAR(255) NOT NULL,
+        team_key VARCHAR(50) NOT NULL,
+        driver_points INTEGER NOT NULL DEFAULT 0,
+        team_points INTEGER NOT NULL DEFAULT 0,
+        submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (user_id, season)
+      )
+    `);
+    console.log('season_picks ensured.');
+
     // Drop magic_links table (no longer needed - password auth only)
     console.log('Dropping magic_links table if it exists...');
     await query(`DROP TABLE IF EXISTS magic_links`);
