@@ -186,8 +186,8 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   before that Sync Drivers carries over the previous season's last grid as a **provisional** roster
   (the message says so); run it again after the first practice. A sync removes a driver who left the
   list only when nothing refers to him (no prediction, result, grid or exclusion), and never on a list
-  shorter than 18. Season predictions are a future pre-season event: the first prediction every player
-  makes is the champion and the champion team (owner, 23 December 2026; not designed or built yet).
+  shorter than 18. The first prediction every player makes is the champion and the champion team (see
+  "Champion picks").
   **A driver is the person, not the car number** (`services/driverRoster.ts`): the season's own entry
   list moves an existing row to the new number (the champion's #1, say), so picks keep pointing at him.
   A list carried over from last season, or Jolpi's, never changes a number, and neither does a driver
@@ -312,6 +312,44 @@ Yearly steps, on the Pi (`docker exec f1-app node dist/scripts/seasonRecap.js --
    means a run died mid-send: check with that player before removing the log row.
 
 There is deliberately no cron job and no Pitlane button.
+
+### Champion picks
+
+Before the first race of a season every player names the drivers' champion and the constructors'
+champion (table `season_picks`: the driver's name and the team key, not a row id, so a driver sync
+cannot move a pick). Spec: `docs/superpowers/specs/2026-12-24-champion-pick-design.md`.
+
+- **Points**: drivers' champion 100, constructors' champion 50, all or nothing. Added to the season
+  total once, when the season is frozen; "per race" averages and awards count races only.
+- **Window**: opens with the first race, 3 days before the round 1 Grand Prix, and closes at the first
+  lock of round 1 (the sprint if there is one), `PREDICTION_LOCK_MINUTES` before the start. 2027:
+  Thu 11 March 16.00 to Sat 13 March 13.00 Dutch time.
+- **Required**: while the window is open both prediction endpoints refuse a player without champion
+  picks (`Pick your champions first`). After the deadline races work as always and that player simply
+  has no champion points. Nothing is copied forward.
+- **Visibility**: your own pick only until the deadline, admin included; after it everyone in the
+  poule sees everyone's. No log, mail or journal line names a pick.
+- **Switch**: the Pitlane card "Champion picks", for one named season, off by default
+  (`app_settings.champion_pick_season`). Off with no picks saved means players see nothing, not even
+  the rule. It cannot go on for a season without a team list. Picks already saved keep counting.
+- A driver who leaves the grid before the deadline: the player is told and asked to choose again.
+  After it the pick stands and cannot win.
+- Gaston picks too, under the same deadline, right after he reports ready for the first race (or
+  before his first race pick if still missing). The owner gets one mail in the last hour if he has
+  none.
+
+Yearly steps:
+
+1. Before the season: write its team list in `backend/src/data/championTeams.ts`. The keys must be the
+   constructor ids Jolpi uses (`https://api.jolpi.ca/ergast/f1/<year>/constructors.json`, or last
+   season's while the new one is not there), because the freeze matches on them.
+2. Deploy, then switch on in the Pitlane before the Thursday before round 1, so that the race weekend
+   preview mentions it. Check that the first lock is on a Saturday or Sunday: Gaston's warning mail
+   runs from the weekend cron.
+3. At the freeze the dry run prints which driver and team it takes as champions and what each pick
+   scores. It refuses when the final standings are not complete or a driver cannot be matched for
+   certain; name them then with `--champion-driver "Name,Other spelling"` and `--champion-team <key>`
+   (on the dry run and on `--freeze`).
 
 ---
 
@@ -702,6 +740,8 @@ Co-Authored-By: <the attribution line the session gives>
 First retirement: <driver>            (main race only)
 Why: <two or three lines, sources named>
 ```
+On the first weekend of a season, while the champion picks are open, add them on top:
+`Champions: <driver> (drivers), <team> (constructors)`.
 
 ---
 
@@ -810,3 +850,4 @@ Why: <two or three lines, sources named>
 | 2026-12-17 | Gaston plays by himself: an agent on the Pi makes and submits his pick from 15 minutes before every start, he can win season awards from 2027, and the owner is warned when he is not ready or has no pick | The owner wants a rival who plays by himself and can win, deciding as late as possible with all the data he needs |
 | 2026-12-17 | The prediction endpoints refuse a driver named twice and drivers who are not of the race's season | Scoring judges each position on its own, so a hand-made request could score one driver several times; the web form could not produce it |
 | 2026-12-17 | Gaston always searches the web for the weather and the latest news before a pick | In the install rehearsals he answered without looking anything up; the owner wants him to use the time before the start |
+| 2026-12-24 | Every player picks the drivers' and constructors' champion before the first race (100 and 50 points, paid at the season freeze); built, switched off until the owner turns it on in the Pitlane | The owner wants that to be the first prediction every player makes, and nothing shown before they say so |
