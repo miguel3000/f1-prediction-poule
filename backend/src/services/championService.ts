@@ -17,6 +17,8 @@ export const CLOSED_ERROR = 'Champion picks are closed';
 export const DRIVER_ERROR = 'Choose a driver of this season';
 export const TEAM_ERROR = 'Choose a team of this season';
 export const NO_PICKS_ERROR = 'No champion picks';
+// What both prediction endpoints answer while the pick is open and missing
+export const CHAMPION_REQUIRED_ERROR = 'Pick your champions first';
 
 export interface ChampionPick {
   driver: string;

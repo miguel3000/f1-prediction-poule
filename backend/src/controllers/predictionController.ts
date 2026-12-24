@@ -4,6 +4,7 @@ import { isDnfStatus } from '../utils/resultStatus';
 import { sendPredictionConfirmation } from '../services/emailService';
 import { getExcludedDriverIds, DRIVER_NOT_RACING_ERROR } from '../services/driverExclusionService';
 import { predictionsAreOpen, NOT_OPEN_ERROR } from '../services/predictionWindow';
+import { missingPick, CHAMPION_REQUIRED_ERROR } from '../services/championService';
 import { aiPlayerId } from '../services/aiPlayer';
 import { getSeasonDriverIds, areDifferentDrivers, INVALID_POSITIONS_ERROR } from '../services/predictionDrivers';
 
@@ -46,6 +47,11 @@ export const submitPrediction = async (req: Request, res: Response) => {
     // The opening weekend of a season is closed until 3 days before its race
     if (!(await predictionsAreOpen(race, now))) {
       return res.status(400).json({ error: NOT_OPEN_ERROR });
+    }
+
+    // While the champion pick is open it comes first
+    if (await missingPick(userId, race.season)) {
+      return res.status(400).json({ error: CHAMPION_REQUIRED_ERROR });
     }
 
     // A driver who is not racing this weekend cannot be picked, in a position or as first retirement
