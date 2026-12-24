@@ -218,9 +218,11 @@ interface SprintPredictionInterfaceProps {
   mainRaceId?: number;
   raceDate?: string;
   round?: number;
+  // Submitting waits for something else (the champion picks of the opening weekend).
+  blockedReason?: string;
 }
 
-const SprintPredictionInterface = ({ raceId, raceDate, round }: SprintPredictionInterfaceProps) => {
+const SprintPredictionInterface = ({ raceId, raceDate, round, blockedReason }: SprintPredictionInterfaceProps) => {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { t, tError } = useLang();
@@ -566,11 +568,12 @@ const SprintPredictionInterface = ({ raceId, raceDate, round }: SprintPrediction
         </div>
 
         {/* Submit — flat yellow, matches the main submit button */}
+        {blockedReason && <p className="text-center text-sm font-bold text-f1-yellow-400">{blockedReason}</p>}
         <button
           onClick={handleSubmit}
-          disabled={submitting || filledCount < 8}
+          disabled={submitting || filledCount < 8 || !!blockedReason}
           className={`w-full py-3.5 font-black text-sm tracking-widest uppercase transition-all ${
-            filledCount < 8
+            filledCount < 8 || blockedReason
               ? 'bg-f1-neutral-800 text-white cursor-not-allowed'
               : 'bg-f1-yellow-500 hover:brightness-110 text-black active:scale-95'
           }`}

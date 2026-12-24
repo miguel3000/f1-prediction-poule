@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext, useRef } from 'react';
+import { useChampionSeason } from '../utils/useChampionSeason';
 import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
@@ -282,6 +283,7 @@ const Tutorial = () => {
   // Set by the sign-up that came from a group invite link (see Auth).
   const joinedGroup = (state as { joinedGroup?: { id: number; name: string } } | null)?.joinedGroup;
   const [bannerClosed, setBannerClosed] = useState(false);
+  const championSeason = useChampionSeason();
 
   // A real prediction by our AI player; if it cannot be loaded the page shows made-up examples instead.
   const [example, setExample] = useState<TutorialExample | null>(null);
@@ -337,6 +339,7 @@ const Tutorial = () => {
     { q: t('tutorial.faq.q10'), a: t('tutorial.faq.a10') },
     { q: t('tutorial.faq.q11'), a: t('tutorial.faq.a11') },
     { q: t('tutorial.faq.q12'), a: t('tutorial.faq.a12') },
+    ...(championSeason !== null ? [{ q: t('tutorial.faq.q13'), a: t('tutorial.faq.a13') }] : []),
   ];
 
   const exampleRows = [
@@ -490,6 +493,13 @@ const Tutorial = () => {
           <h3 className="font-brand uppercase tracking-wide text-white text-2xl leading-none mt-6 mb-2">{t('tutorial.try.title')}</h3>
           <PointsCalculator />
         </Panel>
+
+        {championSeason !== null && (
+          <Panel>
+            <h2 className="font-brand uppercase tracking-wide text-f1-yellow-500 text-3xl leading-none mb-4">{t('tutorial.champ.title')}</h2>
+            <Text text={t('tutorial.champ.text')} />
+          </Panel>
+        )}
 
         <Panel id="faq">
           <h2 className="font-brand uppercase tracking-wide text-f1-yellow-500 text-3xl leading-none mb-4">{t('tutorial.faq.title')}</h2>

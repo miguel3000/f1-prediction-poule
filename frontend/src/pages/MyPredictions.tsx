@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getUserPredictions, getUserSprintPredictions } from '../services/api';
+import { getUserPredictions, getUserSprintPredictions, getChampion, ChampionInfo } from '../services/api';
+import { ChampionCard } from '../components/ChampionPicks';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
 import PageTitle from '../components/PageTitle';
@@ -40,6 +41,14 @@ const MyPredictions = () => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const { t, locale } = useLang();
+  const [champion, setChampion] = useState<ChampionInfo | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    getChampion()
+      .then((res) => setChampion(res.data))
+      .catch(() => setChampion(null)); // 404: there are no champion picks
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -120,9 +129,15 @@ const MyPredictions = () => {
     );
   }
 
+  const championCard = champion?.pick ? (
+    <ChampionCard season={champion.season} scored={champion.scored} {...champion.pick} />
+  ) : null;
+
+  // Someone who has only picked champions so far sees them above the "no predictions yet" card.
   if (predictions.length === 0) {
     return (
       <div className="text-center py-16">
+        <div className="max-w-2xl mx-auto">{championCard}</div>
         <div className="card-f1 p-12 max-w-2xl mx-auto">
           <PageTitle className="mb-4">{t('mypred.title')}</PageTitle>
           <p className="text-white mb-8 text-lg">
@@ -169,6 +184,8 @@ const MyPredictions = () => {
           {t('mypred.title')}
         </PageTitle>
       </div>
+
+      {championCard}
 
       <div className="space-y-6">
         {predictions.map((prediction) => {

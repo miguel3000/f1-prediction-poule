@@ -11,6 +11,7 @@ import RaceWeekendBanner from '../components/RaceWeekendBanner';
 import SeasonPodium from '../components/SeasonPodium';
 import OffSeasonPanel from '../components/OffSeasonPanel';
 import ChampionStrip from '../components/ChampionStrip';
+import ChampionPickForm from '../components/ChampionPickForm';
 import { getUpcomingRaces, getSeasonShowcase, SeasonShowcase } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useLang } from '../i18n/LanguageContext';
@@ -35,6 +36,8 @@ const Homepage = () => {
   const [offSeason, setOffSeason] = useState(false);
   const [showcase, setShowcase] = useState<SeasonShowcase | null>(null);
   const [showcaseFailed, setShowcaseFailed] = useState(false);
+  // The opening weekend: predictions wait until the champion picks are made.
+  const [championNeeded, setChampionNeeded] = useState(false);
   const { user, token } = useContext(AuthContext);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -93,6 +96,7 @@ const Homepage = () => {
   // once the main race also completes, so this doesn't need its own status check.
   const hasSprint = !!sprintRace;
   const finished = showcase && showcase.season !== null && showcase.show_on_homepage ? showcase : null;
+  const blockedReason = championNeeded ? t('champ.first') : undefined;
 
   // Off season the podium is the page: wait for it rather than flash "No upcoming races" first.
   const awaitingPodium = offSeason && !!token && !showcase && !showcaseFailed;
@@ -157,6 +161,14 @@ const Homepage = () => {
     <div>
       <CircuitBackground circuitName={mainRace?.circuit_name ?? nextRace?.circuit_name} />
 
+      {nextRace.round === 1 && <ChampionPickForm onNeeded={setChampionNeeded} />}
+      {championNeeded && (
+        <div className="flex items-stretch bg-f1-blue-dark mb-4">
+          <span className="w-10 shrink-0 flex items-center justify-center bg-f1-neutral-800 text-white font-f1-badge font-bold">2</span>
+          <p className="flex-1 min-w-0 px-3 py-2 font-f1 font-bold uppercase tracking-wide text-sm text-white">{t('champ.step2')}</p>
+        </div>
+      )}
+
       {/* Sprint weekends get the sprint/main toggle; regular weekends get a
           plain venue/race-name banner instead, so this slot is never empty. */}
       {hasSprint ? (
@@ -171,9 +183,9 @@ const Homepage = () => {
 
       <div className="mt-4">
         {hasSprint && activeTab === 'sprint' && sprintRace ? (
-          <SprintPredictionInterface raceId={sprintRace.id} mainRaceId={mainRace?.id} raceDate={sprintRace.race_date} round={sprintRace.round} />
+          <SprintPredictionInterface raceId={sprintRace.id} mainRaceId={mainRace?.id} raceDate={sprintRace.race_date} round={sprintRace.round} blockedReason={blockedReason} />
         ) : mainRace ? (
-          <PredictionInterface raceId={mainRace.id} raceDate={mainRace.race_date} round={mainRace.round} />
+          <PredictionInterface raceId={mainRace.id} raceDate={mainRace.race_date} round={mainRace.round} blockedReason={blockedReason} />
         ) : (
           <div className="text-center py-8 text-white">{t('home.noRaceAvailable')}</div>
         )}

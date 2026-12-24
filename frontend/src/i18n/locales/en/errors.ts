@@ -71,4 +71,9 @@ export const errors = {
   'err.Failed to save language': 'Failed to save language',
   'err.A driver in your prediction is not racing this weekend. Reload the page and pick again.': 'A driver in your prediction is not racing this weekend. Reload the page and pick again.',
   'err.Each position needs a different driver of this season. Reload the page and pick again.': 'Each position needs a different driver of this season. Reload the page and pick again.',
+  'err.Champion picks are closed': 'Champion picks are closed',
+  'err.Choose a driver of this season': 'Choose a driver of this season',
+  'err.Choose a team of this season': 'Choose a team of this season',
+  'err.Pick your champions first': 'Pick your champions first',
+  'err.Failed to save your champions': 'Failed to save your champions',
 };

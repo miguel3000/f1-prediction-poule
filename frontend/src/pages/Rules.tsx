@@ -4,6 +4,7 @@ import { ordinal } from '../i18n/format';
 import Rich from '../components/Rich';
 import { MAIN_POINTS, SPRINT_POINTS } from '../data/points';
 import PageTitle from '../components/PageTitle';
+import { useChampionSeason } from '../utils/useChampionSeason';
 
 // Racing-themed SVG Icons
 const ClipboardIcon = () => (
@@ -65,6 +66,7 @@ const HelpCircleIcon = () => (
 
 const Rules = () => {
   const { t, lang } = useLang();
+  const championSeason = useChampionSeason();
   const pts = (n: number) => (n === 1 ? t('rules.ptsOne') : t('rules.pts', { n }));
   const ptsShort = (n: number) => (n === 1 ? t('rules.ptsOne2') : t('rules.ptsN', { n }));
 
@@ -194,6 +196,13 @@ const Rules = () => {
 
           <p className="text-sm text-white"><Rich text={t('rules.sprint.footer')} /></p>
         </section>
+
+        {championSeason !== null && (
+          <section className="bg-gray-800 p-6">
+            <h2 className="text-2xl font-bold mb-4 text-f1-yellow-500"><TrophyIcon />{t('rules.champ.title')}</h2>
+            <p><Rich text={t('rules.champ.text')} /></p>
+          </section>
+        )}
 
         <section className="bg-gray-800 p-6">
           <h2 className="text-2xl font-bold mb-4 text-f1-yellow-500"><CheckeredFlagIcon />{t('rules.season.title')}</h2>

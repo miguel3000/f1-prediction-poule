@@ -21,6 +21,7 @@ import { groups } from './groups';
 import { player } from './player';
 import { seo } from './seo';
 import { recap } from './recap';
+import { champion } from './champion';
 
 export const nl: Record<keyof typeof en, string> = {
   ...common,
@@ -45,4 +46,5 @@ export const nl: Record<keyof typeof en, string> = {
   ...player,
   ...seo,
   ...recap,
+  ...champion,
 };

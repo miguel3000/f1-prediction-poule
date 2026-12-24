@@ -212,9 +212,10 @@ const RemoveZone = ({ onDrop, children }: RemoveZoneProps) => {
 };
 
 // ── Main component ─────────────────────────────────────────────────────────
-interface PredictionInterfaceProps { raceId: number; raceDate?: string; round?: number; }
+// blockedReason: submitting waits for something else (the champion picks of the opening weekend).
+interface PredictionInterfaceProps { raceId: number; raceDate?: string; round?: number; blockedReason?: string; }
 
-const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfaceProps) => {
+const PredictionInterface = ({ raceId, raceDate, round, blockedReason }: PredictionInterfaceProps) => {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { t, tError } = useLang();
@@ -579,11 +580,12 @@ const PredictionInterface = ({ raceId, raceDate, round }: PredictionInterfacePro
         </div>
 
         {/* Submit */}
+        {blockedReason && <p className="text-center text-sm font-bold text-f1-yellow-400">{blockedReason}</p>}
         <button
           onClick={handleSubmit}
-          disabled={submitting || filledCount < 10 || dnfPick === ''}
+          disabled={submitting || filledCount < 10 || dnfPick === '' || !!blockedReason}
           className={`w-full py-3.5 font-black text-sm tracking-widest uppercase transition-all ${
-            filledCount < 10 || dnfPick === ''
+            filledCount < 10 || dnfPick === '' || blockedReason
               ? 'bg-f1-neutral-800 text-white cursor-not-allowed'
               : 'bg-f1-yellow-500 hover:brightness-110 text-black active:scale-95'
           }`}

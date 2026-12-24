@@ -443,3 +443,48 @@ export interface MyRecap {
 }
 
 export const getMyRecap = (season: number) => api.get<MyRecap>(`/api/season-recap/${season}/me`);
+
+// Champion picks: the season's drivers' and constructors' champion, picked before the first race
+export interface ChampionPick {
+  driver: string;
+  team: string; // team key
+  teamName: string;
+  driverOnGrid: boolean;
+  driverPoints: number;
+  teamPoints: number;
+}
+
+export interface ChampionPoulePick {
+  userId: number;
+  nickname: string;
+  avatarUrl: string | null;
+  driver: string;
+  teamName: string;
+  driverPoints: number;
+  teamPoints: number;
+}
+
+export interface ChampionInfo {
+  season: number;
+  open: boolean;
+  opensAt: string;
+  closesAt: string;
+  pick: ChampionPick | null;
+  drivers: string[];
+  teams: { key: string; name: string }[];
+  points: { driver: number; team: number };
+  scored: boolean;
+}
+
+// 404 when there is no champion pick to speak of
+export const getChampion = (season?: number) =>
+  api.get<ChampionInfo>('/api/champion', { params: { season } });
+
+export const saveChampion = (driver: string, team: string) =>
+  api.put<ChampionPick>('/api/champion', { driver, team });
+
+// Public: the season only
+export const getChampionStatus = () => api.get<{ season: number | null }>('/api/champion/status');
+
+export const getChampionPoule = (poule?: string, season?: number) =>
+  api.get<{ revealed: boolean; scored: boolean; picks: ChampionPoulePick[] }>('/api/champion/poule', { params: { poule, season } });

@@ -100,6 +100,9 @@ export const tutorial: Record<keyof typeof en_tutorial, string> = {
   'tutorial.real.dnfNone': 'Eerste uitvaller: {pick} gekozen, niemand viel uit.',
   'tutorial.real.total': 'Totaal voor deze race: **{n} punten**.',
 
+  'tutorial.champ.title': 'Kies je kampioenen',
+  'tutorial.champ.text': 'Vóór je eerste voorspelling van het seizoen kies je twee kampioenen: de coureur (100 punten) en het team (50 punten). Je kunt ze aanpassen tot de eerste voorspellingen van het openingsweekend sluiten. Tot dan zien andere spelers ze niet.',
+
   'tutorial.faq.title': 'Veelgestelde vragen',
   'tutorial.faq.q1': 'Kost het iets?',
   'tutorial.faq.a1': 'Nee. Poule Position is helemaal gratis, zonder advertenties en zonder betaalde functies.',
@@ -133,6 +136,9 @@ export const tutorial: Record<keyof typeof en_tutorial, string> = {
   'tutorial.faq.q12': 'Wie zit hierachter en hoe bereik ik ze?',
   'tutorial.faq.a12':
     'Poule Position is een onafhankelijk spel, gemaakt door fans en niet gelieerd aan de Formule 1. Vragen zijn welkom op kimi@pouleposition.nl, of beantwoord gewoon een e-mail van de site.',
+
+  'tutorial.faq.q13': 'Wat zijn de kampioenskeuzes?',
+  'tutorial.faq.a13': 'Vóór de eerste race kies je de wereldkampioen bij de coureurs (100 punten) en bij de constructeurs (50 punten). Ze sluiten tegelijk met de eerste voorspellingen van het openingsweekend, blijven tot dan verborgen en tellen mee als het seizoen voorbij is.',
 
   'tutorial.cta.title': 'Klaar om te spelen?',
   'tutorial.cta.register': 'Maak je account aan',

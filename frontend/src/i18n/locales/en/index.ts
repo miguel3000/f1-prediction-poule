@@ -20,6 +20,7 @@ import { groups } from './groups';
 import { player } from './player';
 import { seo } from './seo';
 import { recap } from './recap';
+import { champion } from './champion';
 
 // One flat dictionary built from per-area files (common, auth, ...), so every
 // key is "area.name" and a missing Dutch key is a compile error.
@@ -46,4 +47,5 @@ export const en = {
   ...player,
   ...seo,
   ...recap,
+  ...champion,
 };

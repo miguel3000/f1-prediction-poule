@@ -1,0 +1,16 @@
+export const champion = {
+  'champ.title': 'Your champions {season}',
+  'champ.step2': 'Your prediction',
+  'champ.driver': 'Drivers\' champion ({n} points)',
+  'champ.team': 'Constructors\' champion ({n} points)',
+  'champ.driverShort': 'Driver',
+  'champ.teamShort': 'Team',
+  'champ.chooseDriver': 'Choose a driver',
+  'champ.chooseTeam': 'Choose a team',
+  'champ.closes': 'You can change your picks until {when}, Dutch time.',
+  'champ.save': 'Save champions',
+  'champ.saving': 'Saving...',
+  'champ.change': 'Change',
+  'champ.first': 'Pick your champions first',
+  'champ.notOnGrid': '{driver} is no longer on the grid. Please choose again.',
+};

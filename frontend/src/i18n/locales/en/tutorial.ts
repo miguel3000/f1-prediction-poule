@@ -98,6 +98,9 @@ export const tutorial = {
   'tutorial.real.dnfNone': 'First retirement: picked {pick}, nobody retired.',
   'tutorial.real.total': 'Total for this race: **{n} points**.',
 
+  'tutorial.champ.title': 'Pick your champions',
+  'tutorial.champ.text': 'Before your first prediction of the season you name two champions: the driver (100 points) and the team (50 points). You can change them until the first predictions of the opening weekend lock. Other players cannot see them until then.',
+
   'tutorial.faq.title': 'Frequently asked questions',
   'tutorial.faq.q1': 'Does it cost anything?',
   'tutorial.faq.a1': 'No. Poule Position is completely free, with no ads and no paid features.',
@@ -131,6 +134,9 @@ export const tutorial = {
   'tutorial.faq.q12': 'Who runs this, and how do I reach them?',
   'tutorial.faq.a12':
     'Poule Position is an independent, fan-made game, not affiliated with Formula 1. Questions are welcome at kimi@pouleposition.nl, or just reply to any email from the site.',
+
+  'tutorial.faq.q13': 'What are the champion picks?',
+  'tutorial.faq.a13': 'Before the first race you name the drivers\' champion (100 points) and the constructors\' champion (50 points). They lock together with the first predictions of the opening weekend, stay hidden until then, and count when the season is over.',
 
   'tutorial.cta.title': 'Ready to play?',
   'tutorial.cta.register': 'Create Your Account',
