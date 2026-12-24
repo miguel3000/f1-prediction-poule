@@ -39,6 +39,11 @@ export const roundLabels = (races: SeasonRace[]): string[] => {
   });
 };
 
+// "race n of total" for one step of the replay. The champions step comes last and is not a race,
+// so it has no counter and does not add to the total.
+export const racePosition = (races: SeasonRace[], idx: number): { n: number; total: number } | null =>
+  isChampions(races[idx]) ? null : { n: idx + 1, total: races.filter((race) => !isChampions(race)).length };
+
 export const cumulative = (points: number[]): number[] => {
   const out: number[] = [];
   points.forEach((p, i) => out.push((out[i - 1] ?? 0) + p));

@@ -306,7 +306,7 @@ const Player = () => {
         {tile(`${stats.first_retirement_right}/${stats.first_retirement_races}`, t('pl.statFirstOut'))}
       </div>
 
-      <ChampionPicks poule={poule} season={season} userId={playerId} />
+      <ChampionPicks poule={poule} season={season} userId={playerId} mine={isMe} />
 
       {page.races.length === 0 ? (
         <div className="card-f1 p-6 text-center text-white">{t('pl.noRaces', { name: player.nickname })}</div>

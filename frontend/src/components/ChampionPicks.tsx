@@ -20,10 +20,12 @@ interface ChampionCardProps {
   driverPoints: number;
   teamPoints: number;
   scored: boolean;
+  // false on another player's page, where "your champions" would be wrong
+  mine?: boolean;
 }
 
 // One player's champion picks: a row for the driver and one for the team.
-export const ChampionCard = ({ season, driver, teamName, driverPoints, teamPoints, scored }: ChampionCardProps) => {
+export const ChampionCard = ({ season, driver, teamName, driverPoints, teamPoints, scored, mine = true }: ChampionCardProps) => {
   const { t } = useLang();
   const rows = [
     { label: t('champ.driverShort'), name: driver, points: driverPoints },
@@ -31,7 +33,7 @@ export const ChampionCard = ({ season, driver, teamName, driverPoints, teamPoint
   ];
   return (
     <section className="mb-6 text-left text-white">
-      <h2 className="font-f1 font-bold uppercase tracking-wide text-f1-yellow-500 mb-2">{t('champ.title', { season })}</h2>
+      <h2 className="font-f1 font-bold uppercase tracking-wide text-f1-yellow-500 mb-2">{t(mine ? 'champ.title' : 'champ.titleOther', { season })}</h2>
       {rows.map((row, i) => (
         <div key={row.label} className={`flex items-stretch ${i === 0 ? 'bg-f1-blue' : 'bg-f1-blue-dark'}`}>
           <span className="w-24 shrink-0 flex items-center px-3 text-[11px] font-bold uppercase tracking-wider text-white/70">{row.label}</span>
@@ -48,7 +50,7 @@ export const ChampionCard = ({ season, driver, teamName, driverPoints, teamPoint
  * What the poule picked, once the deadline has passed (before it the server sends nothing). With
  * `userId` only that player's card. Renders nothing when there is nothing to show.
  */
-const ChampionPicks = ({ poule, season, userId }: { poule: string | undefined; season: number; userId?: number }) => {
+const ChampionPicks = ({ poule, season, userId, mine }: { poule: string | undefined; season: number; userId?: number; mine?: boolean }) => {
   const { t } = useLang();
   const [data, setData] = useState<{ revealed: boolean; scored: boolean; picks: ChampionPoulePick[] } | null>(null);
 
@@ -65,7 +67,7 @@ const ChampionPicks = ({ poule, season, userId }: { poule: string | undefined; s
 
   if (userId !== undefined) {
     const own = data.picks.find((p) => p.userId === userId);
-    return own ? <ChampionCard season={season} scored={data.scored} {...own} /> : null;
+    return own ? <ChampionCard season={season} scored={data.scored} mine={mine} {...own} /> : null;
   }
 
   if (data.picks.length === 0) return null;

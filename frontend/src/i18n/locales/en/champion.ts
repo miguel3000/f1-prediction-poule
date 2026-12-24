@@ -1,5 +1,6 @@
 export const champion = {
   'champ.title': 'Your champions {season}',
+  'champ.titleOther': 'Champions {season}',
   'champ.step2': 'Your prediction',
   'champ.driver': 'Drivers\' champion ({n} points)',
   'champ.team': 'Constructors\' champion ({n} points)',

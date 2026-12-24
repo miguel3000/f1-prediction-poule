@@ -2,6 +2,7 @@ import type { champion as en_champion } from '../en/champion';
 
 export const champion: Record<keyof typeof en_champion, string> = {
   'champ.title': 'Jouw kampioenen {season}',
+  'champ.titleOther': 'Kampioenen {season}',
   'champ.step2': 'Je voorspelling',
   'champ.driver': 'Wereldkampioen coureurs ({n} punten)',
   'champ.team': 'Wereldkampioen constructeurs ({n} punten)',

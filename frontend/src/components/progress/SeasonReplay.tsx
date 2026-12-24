@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { SeasonRace, SeasonUser, cumulative, fullName, roundLabels } from './types';
+import { SeasonRace, SeasonUser, cumulative, fullName, racePosition, roundLabels } from './types';
 
 // Season progression: step through the races (or press play) and the standings re-sort with
 // the same yellow number square + blue bar used across the site, showing the points gained
@@ -64,6 +64,7 @@ const SeasonReplay = ({ races, users, meId }: Props) => {
   if (races.length === 0) return null;
   const sprintWord = t('lb.replay.sprint');
   const championsWord = t('lb.replay.champions');
+  const position = racePosition(races, idx);
 
   return (
     <div className="bg-f1-neutral-900 border border-f1-neutral-800 p-3 sm:p-4">
@@ -107,7 +108,7 @@ const SeasonReplay = ({ races, users, meId }: Props) => {
         </p>
         <div className="flex items-center justify-between gap-3 mt-2">
           <p className="text-[11px] text-f1-neutral-300 min-w-0">
-            {t('lb.replay.position', { round: labels[idx], n: idx + 1, total: races.length })}
+            {position && t('lb.replay.position', { round: labels[idx], ...position })}
           </p>
           <button
             type="button"
