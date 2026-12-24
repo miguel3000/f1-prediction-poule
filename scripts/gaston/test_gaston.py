@@ -189,6 +189,23 @@ class GastonTest(unittest.TestCase):
         for piece in ('search the web', 'Kimi ANTONELLI', 'mercedes', '100', '50'):
             self.assertIn(piece, brain.prompts[0])
 
+    def test_the_champion_pick_gets_a_full_model_run_while_getting_ready(self):
+        site, brain = FakeSite([race(100, 'sprint')], champion=champion_info()), FakeBrain(CHAMPIONS)
+        self.tick(site, brain)
+        self.tick(site, brain, 1)
+        self.assertIn('about 4 minutes', brain.prompts[0])
+        self.assertAlmostEqual(brain.timeouts[0], 360, delta=2)
+
+    def test_a_champion_pick_before_a_race_pick_leaves_the_race_its_time(self):
+        for minutes_to_start, champion, race_pick in ((15, 270, 360), (6, 135, 270)):
+            with self.subTest(minutes_to_start=minutes_to_start):
+                self.state = gaston.State(self.folder / str(minutes_to_start))
+                site = FakeSite([race(minutes_to_start, 'sprint')], champion=champion_info())
+                brain = FakeBrain(CHAMPIONS, SPRINT_ANSWER)
+                self.tick(site, brain)
+                self.assertAlmostEqual(brain.timeouts[0], champion, delta=2)
+                self.assertAlmostEqual(brain.timeouts[1], race_pick, delta=2)
+
     # ---- when ----
 
     def test_windows(self):

@@ -29,7 +29,7 @@ PICK_FROM, LOCK = timedelta(minutes=15), timedelta(minutes=1)
 MODEL_SECONDS, RETRY_AFTER = 360, timedelta(minutes=3)
 MIN_MODEL_SECONDS = 45
 SPARE_SECONDS = 90  # between the time the model is told it has and the moment it is stopped
-CHAMPION_SECONDS = 180  # at most, for the champion picks of the opening weekend
+CHAMPION_SECONDS = 270  # at most, for the champion picks when a race pick is waiting behind them
 
 OWN_PICKS = {'main': '/api/predictions/user', 'sprint': '/api/sprint-predictions'}
 SUBMIT = {'main': '/api/predictions', 'sprint': '/api/sprint-predictions'}
@@ -54,9 +54,22 @@ def next_action(now, races):
     return None
 
 
+def seconds_to_submit(now, race):
+    """Seconds left for model runs: what leaves half a minute to submit before the lock."""
+    return (_when(race['race_date']) - now).total_seconds() - 90
+
+
 def model_timeout(now, race):
-    """Seconds one model run may take: what leaves half a minute to submit before the lock."""
-    return min(MODEL_SECONDS, (_when(race['race_date']) - now).total_seconds() - 90)
+    """Seconds one model run may take."""
+    return min(MODEL_SECONDS, seconds_to_submit(now, race))
+
+
+def champion_timeout(now, race, race_pick_waiting):
+    """Seconds one champion run may take. While getting ready there is time for a full run; before a race
+    pick it never takes more than half of what is left, so the race pick keeps its share."""
+    if not race_pick_waiting:
+        return model_timeout(now, race)
+    return min(CHAMPION_SECONDS, model_timeout(now, race), seconds_to_submit(now, race) / 2)
 
 
 def minutes_to_ask_for(timeout):
@@ -271,7 +284,8 @@ def _champion(now, site, brain, cfg, state, race, check_once=False):
     started = time.monotonic()
     complaint = None
     for _ in range(2):
-        left = min(CHAMPION_SECONDS, model_timeout(now + timedelta(seconds=time.monotonic() - started), race))
+        at = now + timedelta(seconds=time.monotonic() - started)
+        left = champion_timeout(at, race, race_pick_waiting=not check_once)
         if left < MIN_MODEL_SECONDS:
             break
         prompt = brainlib.champion_prompt(info, minutes_to_ask_for(left), complaint)
