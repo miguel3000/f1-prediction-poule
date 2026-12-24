@@ -23,6 +23,7 @@ import tutorialRoutes from './routes/tutorial';
 import groupRoutes from './routes/groups';
 import seasonRecapRoutes from './routes/seasonRecap';
 import aiPlayerRoutes from './routes/aiPlayer';
+import championRoutes from './routes/champion';
 import { startLiveTimingIngest } from './services/liveTimingService';
 import { startEmailRetries } from './services/emailLog';
 import { pickLang, renderIndex } from './utils/seoMeta';
@@ -97,6 +98,7 @@ app.use('/api/tutorial', tutorialRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/season-recap', seasonRecapRoutes);
 app.use('/api/ai-player', aiPlayerRoutes);
+app.use('/api/champion', championRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
