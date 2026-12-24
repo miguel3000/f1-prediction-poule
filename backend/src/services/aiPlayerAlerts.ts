@@ -1,6 +1,8 @@
 import { query } from '../config/database';
 import { sendAdminAlert } from './emailService';
 import { aiPlayerId } from './aiPlayer';
+import { championWindow, switchedOnSeason } from './championWindow';
+import { getPick } from './championService';
 
 type Send = (subject: string, message: string) => Promise<boolean>;
 
@@ -27,6 +29,34 @@ const warn = async (
   }
 };
 
+const CHAMPION_ALERT_SETTING = 'ai_champion_alert'; // the season already warned about
+const CHAMPION_ALERT_MS = 60 * 60 * 1000;
+
+// The champion pick of the opening weekend: one warning per season, in the last hour it can be made.
+const warnNoChampion = async (ai: number, send: Send): Promise<void> => {
+  const season = await switchedOnSeason();
+  if (season === null) return;
+  const window = await championWindow(season);
+  const left = window ? window.closesAt.getTime() - Date.now() : 0;
+  if (left <= 0 || left > CHAMPION_ALERT_MS) return;
+  const warned = (await query('SELECT value FROM app_settings WHERE key = $1', [CHAMPION_ALERT_SETTING])).rows[0]?.value;
+  if (warned === String(season) || (await getPick(ai, season))) return;
+
+  const sent = await send(
+    'Gaston has no champion pick',
+    `Gaston has not picked his ${season} champions and the picks close within the hour. He normally does that ` +
+      `about two hours before the first start: check "journalctl --user -u gaston" on the Pi, or send PREDICTION ` +
+      `now (it covers the champions too) and fill in his champion form.`
+  );
+  if (sent) {
+    await query(
+      `INSERT INTO app_settings (key, value, updated_at) VALUES ($1, $2, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [CHAMPION_ALERT_SETTING, String(season)]
+    );
+  }
+};
+
 /**
  * Warns the owner when the AI player is not ready an hour before a start, while there is time to
  * repair it, and when it has no pick a few minutes before, while PREDICTION can still be used.
@@ -34,6 +64,8 @@ const warn = async (
 export const checkAiPlayerAlerts = async (send: Send = sendAdminAlert): Promise<void> => {
   const ai = await aiPlayerId();
   if (ai === null) return;
+
+  await warnNoChampion(ai, send);
 
   const notReady = await query(
     `SELECT id, race_name, race_type FROM races

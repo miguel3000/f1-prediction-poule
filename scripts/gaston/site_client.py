@@ -39,6 +39,9 @@ class Site:
     def post(self, path, body):
         return self._request('POST', path, body)
 
+    def put(self, path, body):
+        return self._request('PUT', path, body)
+
     def _request(self, method, path, body=None):
         headers = {'User-Agent': 'gaston-agent', 'Accept': 'application/json'}
         data = None

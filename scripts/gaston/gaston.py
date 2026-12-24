@@ -29,6 +29,7 @@ PICK_FROM, LOCK = timedelta(minutes=15), timedelta(minutes=1)
 MODEL_SECONDS, RETRY_AFTER = 360, timedelta(minutes=3)
 MIN_MODEL_SECONDS = 45
 SPARE_SECONDS = 90  # between the time the model is told it has and the moment it is stopped
+CHAMPION_SECONDS = 180  # at most, for the champion picks of the opening weekend
 
 OWN_PICKS = {'main': '/api/predictions/user', 'sprint': '/api/sprint-predictions'}
 SUBMIT = {'main': '/api/predictions', 'sprint': '/api/sprint-predictions'}
@@ -162,6 +163,22 @@ class State:
         data['ready'] = data.get('ready', []) + [race_id]
         self._write(data)
 
+    def champions_done(self, season):
+        return season in self._read().get('champions', [])
+
+    def mark_champions_done(self, season):
+        data = self._read()
+        data['champions'] = data.get('champions', []) + [season]
+        self._write(data)
+
+    def champions_checked(self, race_id):
+        return race_id in self._read().get('champions_checked', [])
+
+    def mark_champions_checked(self, race_id):
+        data = self._read()
+        data['champions_checked'] = data.get('champions_checked', []) + [race_id]
+        self._write(data)
+
     def failed_recently(self, race_id, now):
         failed = self._read().get('failed', {}).get(str(race_id))
         return bool(failed) and now - _when(failed) < RETRY_AFTER
@@ -203,7 +220,8 @@ def tick(now, site, brain, cfg, state):
         return None
     try:
         if what == 'ready':
-            return _report_ready(site, brain, cfg, state, race_id)
+            line = _report_ready(site, brain, cfg, state, race_id)
+            return line or _champion(now, site, brain, cfg, state, race, check_once=True)
         return _pick(now, site, brain, cfg, state, race)
     except (SiteError, BrainError) as error:
         reason = str(error)
@@ -224,10 +242,62 @@ def _report_ready(site, brain, cfg, state, race_id):
     return f'race {race_id}: ready'
 
 
+def _champion(now, site, brain, cfg, state, race, check_once=False):
+    """The champion picks. The site takes no race prediction of the opening weekend without them, so he
+    makes them as soon as he is ready, and before a race pick if they are still missing then. Returns the
+    journal line, or None when there is nothing to do. `check_once`: while getting ready, find out once
+    per race that there is nothing to do, rather than on every tick."""
+    season, race_id = race['season'], race['id']
+    if race.get('round') != 1 or state.champions_done(season) or (check_once and state.champions_checked(race_id)):
+        return None
+    if site.token is None:
+        site.login(cfg['GASTON_EMAIL'], cfg['GASTON_PASSWORD'])
+    try:
+        info = site.get('/api/champion')
+    except SiteError as error:
+        if error.status != 404:  # 404: the site has no champion pick
+            raise
+        info = None
+    open_now = bool(info) and info['season'] == season and info['open']
+    pick = info.get('pick') if open_now else None
+    if not open_now or (pick and pick.get('driverOnGrid')):
+        if open_now:
+            state.mark_champions_done(season)
+        else:
+            state.mark_champions_checked(race_id)
+        return None
+
+    keys = [team['key'] for team in info['teams']]
+    started = time.monotonic()
+    complaint = None
+    for _ in range(2):
+        left = min(CHAMPION_SECONDS, model_timeout(now + timedelta(seconds=time.monotonic() - started), race))
+        if left < MIN_MODEL_SECONDS:
+            break
+        prompt = brainlib.champion_prompt(info, minutes_to_ask_for(left), complaint)
+        answer = brain.ask(prompt, brainlib.CHAMPION_SCHEMA, cfg['GASTON_MODEL'], left, state.run_dir)
+        complaint = brainlib.check_champion(answer, info['drivers'], keys)
+        if complaint:
+            continue
+        try:
+            site.put('/api/champion', {'driver': answer['driver'], 'team': answer['team']})
+        except SiteError as error:
+            if error.status != 400:
+                raise
+            complaint = error.message
+            continue
+        state.mark_champions_done(season)
+        return f'race {race_id}: champions submitted'
+    if complaint is None:
+        return f'race {race_id}: too late to ask for champions'
+    raise BrainError(f'no usable champion pick: {complaint}')
+
+
 def _pick(now, site, brain, cfg, state, race):
     started = time.monotonic()
     race_id, kind = race['id'], race['race_type']
     site.login(cfg['GASTON_EMAIL'], cfg['GASTON_PASSWORD'])
+    _champion(now, site, brain, cfg, state, race)  # the opening weekend refuses a race pick without it
     picker = site.get(f'/api/races/{race_id}/qualifying')
     names = {d['id']: d['name'] for d in picker['drivers']}
     mine = site.get(OWN_PICKS[kind])

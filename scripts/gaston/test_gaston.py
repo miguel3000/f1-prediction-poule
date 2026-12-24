@@ -36,8 +36,19 @@ def own_pick(race_id=7, ids=range(1, 11), dnf=11, status='upcoming', when=None, 
     return entry
 
 
+def champion_info(open=True, pick=None):
+    return {'season': 2027, 'open': open, 'pick': pick, 'drivers': ['Lando NORRIS', 'Kimi ANTONELLI'],
+            'teams': [{'key': 'mclaren', 'name': 'McLaren'}, {'key': 'mercedes', 'name': 'Mercedes'}]}
+
+
+CHAMPIONS = {'driver': 'Kimi ANTONELLI', 'team': 'mercedes'}
+
+
 class FakeSite:
-    def __init__(self, races=(), field=22, main=(), sprint=(), broken=(), refusals=()):
+    def __init__(self, races=(), field=22, main=(), sprint=(), broken=(), refusals=(), champion=None):
+        self.champion = champion
+        self.puts = []
+        self.token = None
         self.races = list(races)
         self.answers = {
             '/api/predictions/user': list(main),
@@ -59,6 +70,7 @@ class FakeSite:
 
     def login(self, email, password):
         self.logins += 1
+        self.token = 'token'
 
     def get(self, path):
         self.gets.append(path)
@@ -67,6 +79,8 @@ class FakeSite:
             raise SiteError(500, 'broken')
         if bare.endswith('/qualifying') and bare.startswith('/api/races/'):
             return picker(self.field)
+        if bare == '/api/champion' and self.champion is not None:
+            return self.champion
         if bare.startswith('/api/races/'):
             return next(r for r in self.races if r['id'] == int(bare.rsplit('/', 1)[1]))
         if bare in self.answers:
@@ -77,6 +91,11 @@ class FakeSite:
         if self.refusals and path != '/api/ai-player/ready':
             raise self.refusals.pop(0)
         self.posts.append((path, body))
+        return {}
+
+
+    def put(self, path, body):
+        self.puts.append((path, body))
         return {}
 
 
@@ -111,6 +130,64 @@ class GastonTest(unittest.TestCase):
 
     def tick(self, site, brain, minutes_later=0):
         return gaston.tick(NOW + timedelta(minutes=minutes_later), site, brain, CFG, self.state)
+
+    # ---- champions ----
+
+    def test_champions_are_picked_the_tick_after_reporting_ready(self):
+        site, brain = FakeSite([race(100, 'sprint')], champion=champion_info()), FakeBrain(CHAMPIONS)
+        self.assertEqual(self.tick(site, brain), 'race 7: ready')
+        self.assertEqual(self.tick(site, brain, 1), 'race 7: champions submitted')
+        self.assertEqual(site.puts, [('/api/champion', CHAMPIONS)])
+        self.assertIsNone(self.tick(site, brain, 2))
+        self.assertEqual(site.gets.count('/api/champion'), 1)
+
+    def test_nothing_to_pick_is_asked_once_while_getting_ready(self):
+        for champion in (None, champion_info(open=False),
+                         champion_info(pick={'driver': 'Lando NORRIS', 'driverOnGrid': True})):
+            with self.subTest(champion=champion):
+                self.state = gaston.State(self.folder / str(len(list(self.folder.iterdir()))))
+                site, brain = FakeSite([race(100, 'sprint')], champion=champion), FakeBrain()
+                for minute in range(4):
+                    self.tick(site, brain, minute)
+                self.assertEqual((site.gets.count('/api/champion'), site.puts, brain.prompts), (1, [], []))
+
+    def test_a_missing_champion_pick_is_made_before_the_sprint_pick(self):
+        site = FakeSite([race(10, 'sprint')], champion=champion_info())
+        brain = FakeBrain(CHAMPIONS, SPRINT_ANSWER)
+        self.assertIn('submitted', self.tick(site, brain))
+        self.assertEqual((len(site.puts), len(site.posts)), (1, 1))
+
+    def test_a_driver_who_left_is_chosen_again(self):
+        gone = champion_info(pick={'driver': 'Old DRIVER', 'driverOnGrid': False})
+        site, brain = FakeSite([race(10, 'sprint')], champion=gone), FakeBrain(CHAMPIONS, SPRINT_ANSWER)
+        self.tick(site, brain)
+        self.assertEqual(site.puts, [('/api/champion', CHAMPIONS)])
+
+    def test_later_rounds_never_ask_about_champions(self):
+        later = dict(race(10, 'sprint'), round=2)
+        site, brain = FakeSite([later], champion=champion_info()), FakeBrain(SPRINT_ANSWER)
+        self.tick(site, brain)
+        self.assertNotIn('/api/champion', site.gets)
+
+    def test_a_failed_champion_pick_is_tried_again(self):
+        site = FakeSite([race(10, 'sprint')], champion=champion_info())
+        brain = FakeBrain(BrainError('no'), CHAMPIONS, SPRINT_ANSWER)
+        self.assertIn('failed', self.tick(site, brain))
+        self.tick(site, brain, 4)
+        self.assertEqual(len(site.puts), 1)
+
+    def test_a_driver_outside_the_list_is_never_sent(self):
+        bad = {'driver': 'Ayrton SENNA', 'team': 'mclaren'}
+        site, brain = FakeSite([race(10, 'sprint')], champion=champion_info()), FakeBrain(bad, bad)
+        line = self.tick(site, brain)
+        self.assertEqual(site.puts, [])
+        self.assertNotIn('SENNA', line)
+
+    def test_the_champion_prompt_asks_for_research_and_names_the_choices(self):
+        site, brain = FakeSite([race(10, 'sprint')], champion=champion_info()), FakeBrain(CHAMPIONS, SPRINT_ANSWER)
+        self.tick(site, brain)
+        for piece in ('search the web', 'Kimi ANTONELLI', 'mercedes', '100', '50'):
+            self.assertIn(piece, brain.prompts[0])
 
     # ---- when ----
 
