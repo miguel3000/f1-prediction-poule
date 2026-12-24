@@ -72,6 +72,16 @@ interface RacePreviewStatus {
   problem?: string;
 }
 
+interface ChampionStatus {
+  season: number | null;
+  on: boolean;
+  hasTeamList: boolean;
+  opensAt: string | null;
+  closesAt: string | null;
+  picked: number;
+  missing: string[];
+}
+
 interface EmailLogRow {
   id: number;
   kind: 'welcome' | 'member_joined' | 'member_left';
@@ -230,6 +240,9 @@ const EMAIL_TYPES = [
   { name: 'Personal Results', color: 'text-white', trigger: 'Sent by hand from "Send Race Prediction Results"', contents: "Each player's own prediction against the result" },
 ];
 
+const dutchMoment = (iso: string) =>
+  new Date(iso).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
 const Admin = () => {
   const { user } = useContext(AuthContext);
   const { active: activeSeason, ready: seasonReady } = useSeason();
@@ -289,6 +302,10 @@ const Admin = () => {
   const [previewBusy, setPreviewBusy] = useState(false);
   const [previewResult, setPreviewResult] = useState<string | null>(null);
 
+  const [champion, setChampion] = useState<ChampionStatus | null>(null);
+  const [championBusy, setChampionBusy] = useState(false);
+  const [championResult, setChampionResult] = useState<string | null>(null);
+
   const [notRacing, setNotRacing] = useState<DriverExclusionOptions | null>(null);
   const [nrRound, setNrRound] = useState('');
   const [nrDriver, setNrDriver] = useState('');
@@ -322,6 +339,7 @@ const Admin = () => {
     fetchNotRacing();
     fetchFlags();
     fetchRacePreview();
+    fetchChampion();
   }, [user?.is_admin]);
 
   const handleFetchPredictionStatus = async (raceId: number) => {
@@ -425,6 +443,29 @@ const Admin = () => {
       setPreviewResult(err.response?.data?.error || 'Failed to change the switch');
     } finally {
       setPreviewBusy(false);
+    }
+  };
+
+  const fetchChampion = async () => {
+    try {
+      const response = await api.get('/api/admin/champion');
+      setChampion(response.data);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to fetch the champion picks');
+    }
+  };
+
+  const handleChampionSwitch = async (enabled: boolean) => {
+    setChampionBusy(true);
+    setChampionResult(null);
+    try {
+      const response = await api.put('/api/admin/champion', { enabled });
+      setChampion(response.data);
+      setChampionResult(enabled ? 'Switched on: players see the champion pick from the opening moment.' : 'Switched off: nobody can pick. Saved picks are kept.');
+    } catch (err: any) {
+      setChampionResult(err.response?.data?.error || 'Failed to change the switch');
+    } finally {
+      setChampionBusy(false);
     }
   };
 
@@ -1797,6 +1838,52 @@ const Admin = () => {
         )}
 
         {previewResult && <div className="mt-4 px-4 py-3 bg-f1-blue-dark text-white text-sm" role="status">{previewResult}</div>}
+      </div>
+
+      {/* Champion picks: the season's switch, its window and who has not picked. Never what was picked. */}
+      <div className="card-f1 mb-8">
+        <div className="flex flex-col sm:flex-row sm:justify-between items-start gap-3 mb-4">
+          <div>
+            <h2 className="text-2xl font-bold">Champion picks{champion?.season ? ` ${champion.season}` : ''}</h2>
+            <p className="text-xs text-white/60 mt-1">
+              Before the first race every player names the drivers' champion (100 points) and the constructors' champion
+              (50 points). Open from 3 days before the first Grand Prix until the first predictions of that weekend lock.
+              Players see nothing until you switch it on, and picks stay hidden until the deadline, also from you.
+            </p>
+          </div>
+          <button
+            onClick={() => handleChampionSwitch(!champion?.on)}
+            disabled={championBusy || !champion || (!champion.on && !champion.hasTeamList)}
+            className="btn-f1-secondary text-sm py-2 px-4 flex-shrink-0 disabled:opacity-50"
+          >
+            {champion?.on ? 'Switch off' : 'Switch on'}
+          </button>
+        </div>
+
+        {champion && (
+          <div className="space-y-2">
+            <div className="flex items-stretch bg-f1-blue">
+              <span className={`w-20 shrink-0 flex items-center justify-center text-[11px] font-bold uppercase tracking-wider ${champion.on ? 'bg-f1-blue-dark text-white' : 'bg-f1-yellow-500 text-black'}`}>
+                {champion.on ? 'On' : 'Off'}
+              </span>
+              <p className="flex-1 min-w-0 px-4 py-2 text-sm text-white">
+                {!champion.hasTeamList
+                  ? `No team list for ${champion.season} yet: add it to backend/src/data/championTeams.ts first.`
+                  : champion.opensAt && champion.closesAt
+                  ? `Opens ${dutchMoment(champion.opensAt)}, closes ${dutchMoment(champion.closesAt)} (Dutch time).`
+                  : `The first Grand Prix of ${champion.season} is not in the calendar yet.`}
+              </p>
+            </div>
+            <div className="flex items-stretch bg-f1-blue-dark">
+              <span className="w-20 shrink-0 flex items-center justify-center text-[11px] font-bold uppercase tracking-wider bg-black/30 text-white/70">Picks</span>
+              <p className="flex-1 min-w-0 px-4 py-2 text-sm text-white break-words">
+                {champion.picked} picked.{champion.missing.length > 0 ? ` Missing: ${champion.missing.join(', ')}` : ' Nobody is missing.'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {championResult && <div className="mt-4 px-4 py-3 bg-f1-blue-dark text-white text-sm" role="status">{championResult}</div>}
       </div>
 
       {/* Drivers who are not racing a weekend: out of the picker, their predictions reset */}

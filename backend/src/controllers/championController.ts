@@ -1,6 +1,13 @@
 import { Request, Response } from 'express';
+import { query } from '../config/database';
 import { teamsFor } from '../data/championTeams';
-import { CHAMPION_POINTS, championWindow, isPickingOpen, switchedOnSeason } from '../services/championWindow';
+import {
+  CHAMPION_POINTS,
+  championWindow,
+  isPickingOpen,
+  setChampionSwitch,
+  switchedOnSeason,
+} from '../services/championWindow';
 import {
   ChampionError,
   CLOSED_ERROR,
@@ -79,5 +86,55 @@ export const getChampionPoule = async (req: Request, res: Response) => {
     if (error instanceof GroupError) return sendGroupError(res, error);
     console.error('Get champion picks error:', error);
     res.status(500).json({ error: 'Failed to load the champion picks' });
+  }
+};
+
+// ---- Pitlane: the season's switch, its window and who has not picked. Never what anybody picked: the
+// owner plays too. ----
+
+const championAdminStatus = async () => {
+  const newest = (await query('SELECT MAX(season) AS season FROM races')).rows[0].season;
+  const season: number | null = newest == null ? null : Number(newest);
+  const window = season === null ? null : await championWindow(season);
+  const players = (
+    await query(
+      `SELECT u.nickname, c.user_id IS NOT NULL AS picked FROM users u
+       LEFT JOIN season_picks c ON c.user_id = u.id AND c.season = $1
+       ORDER BY u.nickname`,
+      [season]
+    )
+  ).rows as Array<{ nickname: string; picked: boolean }>;
+  return {
+    season,
+    on: season !== null && (await switchedOnSeason()) === season,
+    hasTeamList: season !== null && teamsFor(season).length > 0,
+    opensAt: window?.opensAt.toISOString() ?? null,
+    closesAt: window?.closesAt.toISOString() ?? null,
+    picked: players.filter((p) => p.picked).length,
+    missing: players.filter((p) => !p.picked).map((p) => p.nickname),
+  };
+};
+
+export const getChampionAdmin = async (_req: Request, res: Response) => {
+  try {
+    res.json(await championAdminStatus());
+  } catch (error) {
+    console.error('Champion admin status error:', error);
+    res.status(500).json({ error: 'Failed to load the champion picks' });
+  }
+};
+
+export const setChampionAdmin = async (req: Request, res: Response) => {
+  try {
+    const enabled = req.body?.enabled;
+    if (typeof enabled !== 'boolean') return res.status(400).json({ error: 'enabled must be true or false' });
+    const { season, hasTeamList } = await championAdminStatus();
+    if (enabled && season === null) return res.status(400).json({ error: 'There are no races yet' });
+    if (enabled && !hasTeamList) return res.status(400).json({ error: `No team list for ${season} yet` });
+    await setChampionSwitch(enabled ? season : null);
+    res.json(await championAdminStatus());
+  } catch (error) {
+    console.error('Champion admin switch error:', error);
+    res.status(500).json({ error: 'Failed to change the switch' });
   }
 };

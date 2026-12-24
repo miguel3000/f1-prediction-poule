@@ -23,6 +23,7 @@ import {
 import { syncDrivers } from '../controllers/driverController';
 import { syncRaces } from '../controllers/raceController';
 import { authenticateAdmin } from '../middleware/adminAuth';
+import { getChampionAdmin, setChampionAdmin } from '../controllers/championController';
 import { adminListGroups, adminDeleteGroup, adminRemoveMember, adminReassignOwner } from '../controllers/groupController';
 import { listDriverExclusions, addDriverExclusion, removeDriverExclusion } from '../controllers/driverExclusionController';
 import { listFlags, checkNow } from '../controllers/flagsController';
@@ -56,6 +57,10 @@ router.post('/flags/check', authenticateAdmin, checkNow);
 router.get('/race-preview', authenticateAdmin, getRacePreview);
 router.put('/race-preview', authenticateAdmin, setRacePreviewSwitch);
 router.post('/race-preview/test', authenticateAdmin, testRacePreview);
+
+// Champion picks: the season's switch and who has not picked
+router.get('/champion', authenticateAdmin, getChampionAdmin);
+router.put('/champion', authenticateAdmin, setChampionAdmin);
 
 // Player Pit Wall: who has access, and reviewing what they submit
 router.put('/users/:id/pitwall-access', authenticateAdmin, setPitwallAccess);
