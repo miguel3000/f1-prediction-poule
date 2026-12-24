@@ -436,7 +436,8 @@ export interface MyRecap {
     favourite_winner: { driver: string; picked: number; right: number } | null;
     money_driver: { driver: string; points: number } | null;
     autopilot: { count: number; points: number };
-    climb: Array<{ round: number; race_name: string; rank: number }>;
+    climb: Array<{ round: number; race_name: string; rank: number; champions?: true }>; // champions: the last step
+    champion?: { driver: string; team: string; driverPoints: number; teamPoints: number }; // players who picked
   };
   awards: Array<{ award: AwardKey; value: number; detail: { race_name?: string } }>;
   groups: Array<{ name: string; rank: number; size: number }>;

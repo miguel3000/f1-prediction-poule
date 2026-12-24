@@ -88,4 +88,6 @@ export const recap = {
   'recap.image.exact': 'exact positions',
   'recap.image.winners': 'winners called',
   'recap.image.best': 'best race',
+  'recap.champion.title': 'Your champions',
+  'recap.champion.step': 'Champions',
 };

@@ -9,6 +9,7 @@ import { AuthContext } from '../context/AuthContext';
 import ShareButton from '../components/ShareButton';
 import PouleSelector, { PouleOption } from '../components/PouleSelector';
 import PoulePredictions from '../components/PoulePredictions';
+import ChampionPicks from '../components/ChampionPicks';
 import SeasonReplay from '../components/progress/SeasonReplay';
 import type { SeasonRace, SeasonUser } from '../components/progress/types';
 import PageTitle from '../components/PageTitle';
@@ -245,6 +246,8 @@ const Leaderboard = () => {
           </div>
         )}
       </div>
+
+      <ChampionPicks poule={pouleParam} season={season} />
 
       <PoulePredictions poule={pouleParam} meId={user?.id} />
 

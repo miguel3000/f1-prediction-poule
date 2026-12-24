@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from 'react';
+import ChampionPicks from '../components/ChampionPicks';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { useSeason } from '../context/SeasonContext';
@@ -304,6 +305,8 @@ const Player = () => {
         {tile(stats.near, t('pl.statNear'))}
         {tile(`${stats.first_retirement_right}/${stats.first_retirement_races}`, t('pl.statFirstOut'))}
       </div>
+
+      <ChampionPicks poule={poule} season={season} userId={playerId} />
 
       {page.races.length === 0 ? (
         <div className="card-f1 p-6 text-center text-white">{t('pl.noRaces', { name: player.nickname })}</div>

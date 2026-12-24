@@ -18,8 +18,13 @@ export interface SeasonUser {
 
 export const isSprint = (race: SeasonRace) => race.race_type === 'sprint';
 
-export const fullName = (race: SeasonRace, sprintWord = 'Sprint') =>
-  isSprint(race) && !/sprint/i.test(race.name) ? `${race.name} – ${sprintWord}` : race.name;
+// The last step of a frozen season: the champion points, not a race.
+export const isChampions = (race: SeasonRace) => race.race_type === 'champions';
+
+export const fullName = (race: SeasonRace, sprintWord = 'Sprint', championsWord = 'Champions') => {
+  if (isChampions(race)) return championsWord;
+  return isSprint(race) && !/sprint/i.test(race.name) ? `${race.name} – ${sprintWord}` : race.name;
+};
 
 // "R17" for a Grand Prix, "R17S" for the sprint of the same round. Uses the round number the
 // server sends; a sprint row comes before its Grand Prix row, which is the fallback when it
@@ -27,6 +32,7 @@ export const fullName = (race: SeasonRace, sprintWord = 'Sprint') =>
 export const roundLabels = (races: SeasonRace[]): string[] => {
   let mains = 0;
   return races.map((race) => {
+    if (isChampions(race)) return 'CH';
     const round = race.round ?? mains + 1;
     if (!isSprint(race)) mains += 1;
     return isSprint(race) ? `R${round}S` : `R${round}`;

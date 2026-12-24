@@ -89,4 +89,6 @@ export const recap = {
   'recap.image.exact': 'posities precies',
   'recap.image.winners': 'winnaars goed',
   'recap.image.best': 'beste race',
+  'recap.champion.title': 'Jouw kampioenen',
+  'recap.champion.step': 'Kampioenen',
 };

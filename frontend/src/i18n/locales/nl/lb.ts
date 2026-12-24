@@ -28,4 +28,7 @@ export const lb: Record<keyof typeof en_lb, string> = {
   'lb.replay.sprint': 'Sprint',
   'lb.replay.new': 'NIEUW',
   'lb.replay.nobody': 'Nog niemand heeft gescoord.',
+  'lb.champions.title': 'Kampioenskeuzes',
+  'lb.champions.player': 'Speler',
+  'lb.replay.champions': 'Kampioenen',
 };

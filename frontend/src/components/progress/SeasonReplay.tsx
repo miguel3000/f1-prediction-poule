@@ -63,6 +63,7 @@ const SeasonReplay = ({ races, users, meId }: Props) => {
 
   if (races.length === 0) return null;
   const sprintWord = t('lb.replay.sprint');
+  const championsWord = t('lb.replay.champions');
 
   return (
     <div className="bg-f1-neutral-900 border border-f1-neutral-800 p-3 sm:p-4">
@@ -84,7 +85,7 @@ const SeasonReplay = ({ races, users, meId }: Props) => {
           onChange={(e) => jump(Number(e.target.value))}
           className="flex-1 min-w-0 accent-f1-yellow-500 h-10"
           aria-label={t('lb.replay.slider')}
-          aria-valuetext={fullName(races[idx], sprintWord)}
+          aria-valuetext={fullName(races[idx], sprintWord, championsWord)}
         />
         <button
           type="button"
@@ -102,7 +103,7 @@ const SeasonReplay = ({ races, users, meId }: Props) => {
           className="font-brand text-xl uppercase tracking-wide text-f1-yellow-500 leading-none truncate"
           aria-live="polite"
         >
-          {fullName(races[idx], sprintWord)}
+          {fullName(races[idx], sprintWord, championsWord)}
         </p>
         <div className="flex items-center justify-between gap-3 mt-2">
           <p className="text-[11px] text-f1-neutral-300 min-w-0">

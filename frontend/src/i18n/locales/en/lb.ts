@@ -26,4 +26,7 @@ export const lb = {
   'lb.replay.sprint': 'Sprint',
   'lb.replay.new': 'NEW',
   'lb.replay.nobody': 'Nobody has scored yet.',
+  'lb.champions.title': 'Champion picks',
+  'lb.champions.player': 'Player',
+  'lb.replay.champions': 'Champions',
 };

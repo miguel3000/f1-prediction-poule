@@ -62,7 +62,8 @@ const useCards = (recap: MyRecap | null) => {
           </div>
         )}
         <Name tone="yellow">{count('recap.pointsLong', recap.points)}</Name>
-        <Line>{t('recap.numbers.predicted', { what: predicted })}</Line>
+        {/* someone who only picked champions predicted no race */}
+        {predicted && <Line>{t('recap.numbers.predicted', { what: predicted })}</Line>}
       </>
     ),
   });
@@ -162,6 +163,29 @@ const useCards = (recap: MyRecap | null) => {
           </div>
           <Line>{t('recap.auto.why')}</Line>
           <Name tone="black">{t('recap.auto.points', { points: count('recap.pointsLong', s.autopilot.points) })}</Name>
+        </>
+      ),
+    });
+  }
+
+  const champion = s.champion;
+  if (champion) {
+    cards.push({
+      key: 'champion',
+      tone: 'navy',
+      title: t('recap.champion.title'),
+      body: (
+        <>
+          {[
+            { label: t('champ.driverShort'), name: champion.driver, points: champion.driverPoints },
+            { label: t('champ.teamShort'), name: champion.team, points: champion.teamPoints },
+          ].map((row) => (
+            <div key={row.label} className="space-y-2">
+              <Line>{row.label}</Line>
+              <Name tone="navy">{row.name}</Name>
+              <Line>{count('recap.pointsLong', row.points)}</Line>
+            </div>
+          ))}
         </>
       ),
     });

@@ -11,8 +11,13 @@ const RIGHT = 10;
 const TOP = 10;
 const BOTTOM = 22;
 
-const ClimbChart = ({ climb, players }: { climb: Array<{ round: number; race_name: string; rank: number }>; players: number }) => {
+type Step = { round: number; race_name: string; rank: number; champions?: true };
+
+const ClimbChart = ({ climb, players }: { climb: Step[]; players: number }) => {
   const { t } = useLang();
+  // The last step of a season with champion points is not a Grand Prix.
+  const axisName = (c: Step) => (c.champions ? t('recap.champion.step') : t('recap.best.round', { round: c.round }));
+  const stepName = (c: Step) => (c.champions ? t('recap.champion.step') : c.race_name);
   const [picked, setPicked] = useState(climb.length - 1);
 
   const lowest = Math.max(players, ...climb.map((c) => c.rank), 2);
@@ -45,9 +50,9 @@ const ClimbChart = ({ climb, players }: { climb: Array<{ round: number; race_nam
             <text x={0} y={y(rank) + 4} fill="#AAAAAA" fontSize={11}>{`P${rank}`}</text>
           </g>
         ))}
-        <text x={LEFT} y={H - 4} fill="#AAAAAA" fontSize={11}>{t('recap.best.round', { round: climb[0].round })}</text>
+        <text x={LEFT} y={H - 4} fill="#AAAAAA" fontSize={11}>{axisName(climb[0])}</text>
         <text x={W - RIGHT} y={H - 4} fill="#AAAAAA" fontSize={11} textAnchor="end">
-          {t('recap.best.round', { round: climb[climb.length - 1].round })}
+          {axisName(climb[climb.length - 1])}
         </text>
         <line x1={x(picked)} x2={x(picked)} y1={TOP} y2={H - BOTTOM} stroke="#AAAAAA" strokeWidth={1} strokeDasharray="3 3" />
         <polyline
@@ -60,7 +65,7 @@ const ClimbChart = ({ climb, players }: { climb: Array<{ round: number; race_nam
         <rect x={x(picked) - 5} y={y(current.rank) - 5} width={10} height={10} fill="#FFD81A" stroke="#191517" strokeWidth={2} />
       </svg>
       <p className="mt-2 font-f1 font-bold uppercase text-lg text-white" aria-live="polite">
-        {t('recap.climb.point', { race: current.race_name, rank: current.rank })}
+        {t('recap.climb.point', { race: stepName(current), rank: current.rank })}
       </p>
       <table className="sr-only">
         <caption>{t('recap.climb.table')}</caption>
@@ -69,7 +74,7 @@ const ClimbChart = ({ climb, players }: { climb: Array<{ round: number; race_nam
         </thead>
         <tbody>
           {climb.map((c) => (
-            <tr key={c.round}><td>{c.race_name}</td><td>{c.rank}</td></tr>
+            <tr key={`${c.round}${c.champions ? 'c' : ''}`}><td>{stepName(c)}</td><td>{c.rank}</td></tr>
           ))}
         </tbody>
       </table>
