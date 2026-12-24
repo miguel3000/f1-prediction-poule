@@ -42,3 +42,14 @@ test('one_action_a_real_season_and_a_known_language', () => {
   assert.throws(() => parseRecapArgs(['--send']), /--season/);
   assert.throws(() => parseRecapArgs(['--season', 'next', '--send']), /--season/);
 });
+
+test('champion_flags_go_with_a_dry_run_or_a_freeze_only', () => {
+  assert.deepEqual(parse(['--freeze', '--champion-driver', 'A, B', '--champion-team', 'mercedes']), {
+    season: 2026, action: 'freeze', replace: false, champion: { driver: ['A', 'B'], team: 'mercedes' },
+  });
+  assert.deepEqual(parse(['--champion-team', 'ferrari']), { season: 2026, action: 'dry-run', champion: { team: 'ferrari' } });
+  refused(['--send', '--champion-team', 'mercedes'], /--champion-team only goes with/);
+  refused(['--test', '--champion-driver', 'A'], /--champion-driver only goes with/);
+  refused(['--freeze', '--champion-driver', ' , '], /--champion-driver needs a name/);
+  refused(['--freeze', '--champion-driver'], /--champion-driver needs a value/);
+});

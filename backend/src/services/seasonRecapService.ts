@@ -1,5 +1,8 @@
 import { query, getClient } from '../config/database';
-import { getSeasonTotals } from './seasonPoints';
+import { getRaceTotals, getSeasonTotals } from './seasonPoints';
+import { ChampionOverrides, ChampionScores, StandingsSource, findChampions, scoreChampions } from './championScoring';
+import { picksRevealed } from './championWindow';
+import { teamNameOf } from './championService';
 import { getPlayerPage, PageRace } from './playerPredictionsService';
 import { pickPoints } from '../utils/scoring';
 import { predictionLockMinutes } from '../utils/predictionLock';
@@ -32,7 +35,8 @@ export interface RecapStats {
   favourite_winner: { driver: string; picked: number; right: number } | null;
   money_driver: { driver: string; points: number } | null;
   autopilot: { count: number; points: number };
-  climb: Array<{ round: number; race_name: string; rank: number }>;
+  climb: Array<{ round: number; race_name: string; rank: number; champions?: true }>; // champions: the freeze's step
+  champion?: { driver: string; team: string; driverPoints: number; teamPoints: number }; // players who picked
   groups: Array<{ group_id: number; rank: number; size: number }>;
 }
 
@@ -83,7 +87,7 @@ const statsFrom = (
   races: PageRace[], // newest first, as the player page lists them
   pageStats: { exact: number; near: number; first_retirement_right: number; first_retirement_races: number },
   copied: (raceId: number) => boolean
-): Omit<RecapStats, 'climb' | 'groups'> => {
+): Omit<RecapStats, 'climb' | 'groups' | 'champion'> => {
   const main = races.filter((r) => r.race.race_type === 'main');
   let filled = 0;
   let winners = 0;
@@ -146,8 +150,41 @@ const statsFrom = (
   };
 };
 
-// The rank after every Grand Prix weekend, from the player's first prediction on.
-const climbs = async (season: number, mainIds: number[]): Promise<Map<number, RecapStats['climb']>> => {
+// The champion pick of each of these players with what it paid: from `scores`, else as stored. Nothing
+// before the deadline.
+const championPicks = async (
+  season: number,
+  ids: number[],
+  scores?: ChampionScores
+): Promise<Map<number, NonNullable<RecapStats['champion']>>> => {
+  if (!(await picksRevealed(season))) return new Map();
+  const rows = (
+    await query(
+      `SELECT user_id, driver_name, team_key, driver_points, team_points FROM season_picks
+       WHERE season = $1 AND user_id = ANY($2)`,
+      [season, ids]
+    )
+  ).rows;
+  return new Map(
+    rows.map((r: any) => [
+      r.user_id,
+      {
+        driver: r.driver_name,
+        team: teamNameOf(season, r.team_key),
+        driverPoints: scores ? scores.get(r.user_id)?.driver ?? 0 : r.driver_points,
+        teamPoints: scores ? scores.get(r.user_id)?.team ?? 0 : r.team_points,
+      },
+    ])
+  );
+};
+
+// The rank after every Grand Prix weekend, from the player's first prediction on, and one last step for
+// the champion points once somebody has some.
+const climbs = async (
+  season: number,
+  mainIds: number[],
+  championPoints: Map<number, number>
+): Promise<Map<number, RecapStats['climb']>> => {
   const rounds = (
     await query(`SELECT round, race_name FROM races WHERE season = $1 AND race_type = 'main' ORDER BY race_date`, [season])
   ).rows;
@@ -176,6 +213,14 @@ const climbs = async (season: number, mainIds: number[]): Promise<Map<number, Re
     }
     const all = [...totals.values()];
     for (const id of started) out.get(id)!.push({ round, race_name, rank: placeIn(totals.get(id)!, all) });
+  }
+  if (rounds.length && mainIds.some((id) => (championPoints.get(id) ?? 0) > 0)) {
+    for (const id of mainIds) totals.set(id, totals.get(id)! + (championPoints.get(id) ?? 0));
+    const all = [...totals.values()];
+    const { round } = rounds[rounds.length - 1];
+    for (const id of mainIds) {
+      out.get(id)!.push({ round, race_name: 'Champions', rank: placeIn(totals.get(id)!, all), champions: true });
+    }
   }
   return out;
 };
@@ -257,14 +302,16 @@ const awardsFor = (players: SnapshotPlayer[], racesByUser: Map<number, PageRace[
   return awards;
 };
 
-export const computeSeason = async (season: number): Promise<Snapshot> => {
+// `scores`: what the champion picks are worth, when not stored yet (dry run and freeze).
+export const computeSeason = async (season: number, scores?: ChampionScores): Promise<Snapshot> => {
   const participants = (
     await query(
       `SELECT u.id, u.nickname, u.plays_in_main FROM users u
        WHERE EXISTS (SELECT 1 FROM predictions p JOIN races r ON r.id = p.race_id WHERE p.user_id = u.id AND r.season = $1)
           OR EXISTS (SELECT 1 FROM sprint_predictions p JOIN races r ON r.id = p.race_id WHERE p.user_id = u.id AND r.season = $1)
+          OR ($2 AND EXISTS (SELECT 1 FROM season_picks c WHERE c.user_id = u.id AND c.season = $1))
        ORDER BY u.nickname`,
-      [season]
+      [season, await picksRevealed(season)]
     )
   ).rows as Array<{ id: number; nickname: string; plays_in_main: boolean }>;
   const counts = (
@@ -278,10 +325,13 @@ export const computeSeason = async (season: number): Promise<Snapshot> => {
 
   const ids = participants.map((p) => p.id);
   const mainIds = participants.filter((p) => p.plays_in_main).map((p) => p.id);
-  const points = await getSeasonTotals(ids, season);
+  const points = scores ? await getRaceTotals(ids, season) : await getSeasonTotals(ids, season);
+  const champions = await championPicks(season, ids, scores);
+  const championPoints = new Map([...champions].map(([id, c]) => [id, c.driverPoints + c.teamPoints]));
+  if (scores) for (const [id, paid] of championPoints) points.set(id, (points.get(id) ?? 0) + paid);
   const mainPoints = mainIds.map((id) => points.get(id) ?? 0);
   const copied = await copiedRaceIds(season);
-  const climb = await climbs(season, mainIds);
+  const climb = await climbs(season, mainIds, championPoints);
   const groups = await groupPlaces(points);
   const ai = await aiPlayerId();
 
@@ -301,6 +351,7 @@ export const computeSeason = async (season: number): Promise<Snapshot> => {
         ...statsFrom(page.races, page.stats, (raceId) => copied.has(`${who.id}:${raceId}`)),
         climb: climb.get(who.id) ?? [],
         groups: groups.get(who.id) ?? [],
+        ...(champions.has(who.id) ? { champion: champions.get(who.id) } : {}),
       },
     });
   }
@@ -339,7 +390,10 @@ export const unfinishedRaces = async (season: number): Promise<string[]> => {
   return problems;
 };
 
-export const freezeSeason = async (season: number, opts: { replace?: boolean } = {}): Promise<Snapshot> => {
+export const freezeSeason = async (
+  season: number,
+  opts: { replace?: boolean; champion?: ChampionOverrides; standings?: StandingsSource } = {}
+): Promise<Snapshot> => {
   const problems = await unfinishedRaces(season);
   if (problems.length) throw new SeasonRecapError(`${season} is not over: ${problems.join('; ')}`);
 
@@ -350,10 +404,25 @@ export const freezeSeason = async (season: number, opts: { replace?: boolean } =
     if (mailed) throw new SeasonRecapError(`A ${season} recap mail has already gone out, so the numbers stay as they are`);
   }
 
-  const snapshot = await computeSeason(season);
+  // Champion points, when anybody picked: decided before anything is written
+  const picked = (await query('SELECT 1 FROM season_picks WHERE season = $1 LIMIT 1', [season])).rows.length > 0;
+  const scores = picked
+    ? await scoreChampions(season, await findChampions(season, opts.champion, opts.standings))
+    : undefined;
+
+  const snapshot = await computeSeason(season, scores);
   const client = await getClient();
   try {
     await client.query('BEGIN');
+    // Every pick gets its value, zero included, so a second freeze leaves nothing of the first
+    for (const [userId, paid] of scores ?? []) {
+      await client.query('UPDATE season_picks SET driver_points = $3, team_points = $4 WHERE user_id = $1 AND season = $2', [
+        userId,
+        season,
+        paid.driver,
+        paid.team,
+      ]);
+    }
     await client.query('DELETE FROM season_snapshots WHERE season = $1', [season]);
     await client.query(
       'INSERT INTO season_snapshots (season, players, main_races, sprint_races) VALUES ($1, $2, $3, $4)',

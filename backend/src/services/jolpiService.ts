@@ -137,6 +137,30 @@ export const getConstructorStandings = async (season: number): Promise<JolpiCons
   }
 };
 
+export interface FinalStandings {
+  driverRound: number;
+  teamRound: number;
+  driver: JolpiDriver | null;
+  teamId: string | null;
+}
+
+// The leaders of both championships as Jolpi has them now, and up to which round they count. Never
+// cached: the season freeze must not pay out on a copy from before the last race.
+export const getFinalStandings = async (season: number): Promise<FinalStandings> => {
+  const [drivers, teams] = await Promise.all(
+    ['driverStandings', 'constructorStandings'].map(
+      async (kind) =>
+        (await axios.get(`${JOLPI_API_URL}/${season}/${kind}.json`)).data.MRData.StandingsTable.StandingsLists[0]
+    )
+  );
+  return {
+    driverRound: Number(drivers?.round ?? 0),
+    teamRound: Number(teams?.round ?? 0),
+    driver: drivers?.DriverStandings?.[0]?.Driver ?? null,
+    teamId: teams?.ConstructorStandings?.[0]?.Constructor?.constructorId ?? null,
+  };
+};
+
 export const getRaceResults = async (season: number, round: number): Promise<JolpiResult[]> => {
   const key = cacheKey.raceResults(season, round);
   const cached = f1Cache.get<JolpiResult[]>(key);

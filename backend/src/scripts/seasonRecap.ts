@@ -4,6 +4,7 @@ dotenv.config();
 import { computeSeason, freezeSeason, latestFrozenSeason, unfinishedRaces, Snapshot } from '../services/seasonRecapService';
 import { recapMailStatus, sendSeasonRecaps, sendSeasonRecapTest } from '../services/seasonRecapMail';
 import { parseRecapArgs } from '../utils/seasonRecapArgs';
+import { championReport } from '../services/championScoring';
 
 // The end of a season, by hand (decisions.md, "Season wrap-up"). Once a year, never from cron.
 //
@@ -14,6 +15,10 @@ import { parseRecapArgs } from '../utils/seasonRecapArgs';
 //        [--as "Nickname"] [--lang en|nl]                             with that player's numbers
 //   node dist/scripts/seasonRecap.js --season 2026 --send             mail every player who has not had it
 //        [--only "Nickname,Other"]
+//
+// With champion picks, the dry run shows the champions read from Jolpi, what they match and who picked
+// what. A dry run and --freeze take --champion-driver "Name,Other spelling" and --champion-team key
+// (data/championTeams) when that match is wrong or missing.
 //
 // --send mails real players: only after the owner has said yes. Output names players by nickname only.
 
@@ -57,12 +62,14 @@ const run = async () => {
   }
 
   if (command.action === 'freeze') {
-    print(await freezeSeason(season, { replace: command.replace }));
+    print(await freezeSeason(season, { replace: command.replace, champion: command.champion }));
     console.log('\nFrozen. The podium is now what players see on the homepage.');
     return;
   }
 
-  print(await computeSeason(season));
+  const report = await championReport(season, command.champion);
+  if (report.lines.length) console.log(`${report.lines.join('\n')}\n`);
+  print(await computeSeason(season, report.scores));
   const problems = await unfinishedRaces(season);
   const frozen = (await latestFrozenSeason()) === season;
   if (problems.length) console.log(`\nCannot be frozen yet:\n  ${problems.join('\n  ')}`);
