@@ -1,4 +1,4 @@
-import { query } from '../config/database';
+import { getClient, query } from '../config/database';
 import * as openF1Service from './openF1Service';
 import type { OpenF1Driver, OpenF1Meeting, OpenF1Session } from './openF1Service';
 import { isTesting } from './calendarLoad';
@@ -95,10 +95,77 @@ const realDeps: RosterDeps = {
 // remove a driver.
 const COMPLETE_GRID = 18;
 
+// A driver is the person, not the number on the car: predictions point at his row. Names are compared
+// without capitals and accents ("CAMARA" and "Câmara" are one driver).
+const nameKey = (name: string): string => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toUpperCase().trim();
+
+// Gives the season's rows the car numbers of this list (a champion handing back #1, say), so the rows
+// keep their ids. In two steps, inside one transaction, because two drivers may swap numbers.
+// Left alone: a driver with a stored result, grid or qualifying time, because results are matched by
+// the number he had then (a reserve can drive for two teams under two numbers), and a number held by a
+// driver who is not moving.
+const renumber = async (season: number, roster: RosterDriver[]): Promise<void> => {
+  const rows = (
+    await query(
+      `SELECT d.id, d.driver_number, d.name,
+              (EXISTS (SELECT 1 FROM race_results WHERE driver_id = d.id)
+               OR EXISTS (SELECT 1 FROM sprint_results WHERE driver_id = d.id)
+               OR EXISTS (SELECT 1 FROM qualifying_results WHERE driver_id = d.id)
+               OR EXISTS (SELECT 1 FROM starting_grid WHERE driver_id = d.id)) AS has_raced
+       FROM drivers d WHERE d.season = $1 ORDER BY d.id`,
+      [season]
+    )
+  ).rows;
+  const wanted = new Map(roster.map((d) => [nameKey(d.name), d.number]));
+  let moves = rows
+    .filter((r: any) => !r.has_raced)
+    .map((r: any) => ({ id: r.id as number, from: r.driver_number as number, to: wanted.get(nameKey(r.name)) }))
+    .filter((m): m is { id: number; from: number; to: number } => m.to !== undefined && m.to !== m.from)
+    .filter((m, i, all) => all.findIndex((other) => other.to === m.to) === i); // one row per number
+
+  // Only into numbers that are free or are being given up by another move
+  for (;;) {
+    const moving = new Set(moves.map((m) => m.id));
+    const taken = new Set(rows.filter((r: any) => !moving.has(r.id)).map((r: any) => r.driver_number));
+    const possible = moves.filter((m) => !taken.has(m.to));
+    if (possible.length === moves.length) break;
+    moves = possible;
+  }
+  if (moves.length === 0) return;
+
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+    await client.query('UPDATE drivers SET driver_number = -id WHERE id = ANY($1)', [moves.map((m) => m.id)]);
+    for (const m of moves) {
+      await client.query('UPDATE drivers SET driver_number = $1 WHERE id = $2', [m.to, m.id]);
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+// The numbers an existing driver already has, for a list that cannot be trusted on numbers.
+const keepKnownNumbers = async (season: number, roster: RosterDriver[]): Promise<RosterDriver[]> => {
+  const rows = (await query('SELECT driver_number, name FROM drivers WHERE season = $1', [season])).rows;
+  const known = new Map<string, number>(rows.map((r: any) => [nameKey(r.name), r.driver_number]));
+  return roster.map((d) => ({ ...d, number: known.get(nameKey(d.name)) ?? d.number }));
+};
+
+// `carNumbers` says the list is the season's own entry list, so its numbers are the ones on the cars.
+// A list carried over from last season, or Jolpi's "permanent numbers", never renumbers a driver.
 export const saveRoster = async (
   season: number,
-  roster: RosterDriver[]
+  list: RosterDriver[],
+  { carNumbers = true }: { carNumbers?: boolean } = {}
 ): Promise<{ saved: number; removed: number }> => {
+  if (carNumbers) await renumber(season, list);
+  const roster = carNumbers ? list : await keepKnownNumbers(season, list);
+
   // What an earlier season knows about a driver that this source does not say (nationality), by name
   // in capitals: Jolpi writes "Lando Norris", OpenF1 "Lando NORRIS".
   const earlier = await query(

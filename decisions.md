@@ -186,7 +186,13 @@ curl -s -A "Mozilla/5.0 Chrome/120" -o /dev/null -w '%{http_code}\n' https://pou
   before that Sync Drivers carries over the previous season's last grid as a **provisional** roster
   (the message says so); run it again after the first practice. A sync removes a driver who left the
   list only when nothing refers to him (no prediction, result, grid or exclusion), and never on a list
-  shorter than 18. Season predictions are a future pre-season event.
+  shorter than 18. Season predictions are a future pre-season event: the first prediction every player
+  makes is the champion and the champion team (owner, 23 December 2026; not designed or built yet).
+  **A driver is the person, not the car number** (`services/driverRoster.ts`): the season's own entry
+  list moves an existing row to the new number (the champion's #1, say), so picks keep pointing at him.
+  A list carried over from last season, or Jolpi's, never changes a number, and neither does a driver
+  who already has a result, grid or qualifying time under it.
+  The first weekend also shows no "Make your prediction" button on the Races page until it opens.
 
 ### Groups (private poules)
 
@@ -738,7 +744,12 @@ Why: <two or three lines, sources named>
   again after the first 2027 practice (moves and rookies are missing until then), and Sync Race Calendar again
   once Jolpi has the season (official circuit names and times). Known limits: circuit and country names are
   OpenF1's short ones until then; session times can still move; the Races page session list still reads the
-  calendar from Jolpi (the race weekend preview mail reads it from Jolpi too, so it needs that sync).
+  calendar from Jolpi (the race weekend preview mail reads it from Jolpi too: without Jolpi's 2027 calendar
+  on 11 March the preview job fails and nobody gets it).
+  OpenF1 has the 2027 Melbourne weekend one hour late on Friday and Saturday (sprint 02:00 instead of
+  01:00 UTC); `openF1Service.correctSessionTimes` puts it right. The row loaded on 10 December keeps the
+  wrong time until Sync Race Calendar 2027 has run with that code. The reminder and copy jobs run from
+  00:00 UTC on race days for that start (`services/__tests__/crontab.test.ts` guards it).
 - Database backups are on the same disk as the database: they cover a mistake or a bad deploy, not a
   dead disk or a lost Pi. Avatar files (`backend/uploads`) are not in them. A failed backup shows in
   the repair skill's health check; nothing mails the owner about it.

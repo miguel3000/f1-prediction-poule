@@ -114,6 +114,8 @@ export const syncDrivers = async (req: Request, res: Response) => {
       console.error('OpenF1 drivers failed, trying Jolpi:', (error as Error)?.message ?? error);
       roster = { source: 'none', fromSeason: season, drivers: [] };
     }
+    // Only the season's own OpenF1 entry list knows the numbers on the cars
+    const carNumbers = roster.source === 'season';
     if (roster.drivers.length === 0) {
       const jolpiDrivers = await jolpiService.getDrivers(season);
       roster = {
@@ -133,7 +135,7 @@ export const syncDrivers = async (req: Request, res: Response) => {
       return res.status(404).json({ error: `No ${season} drivers yet, neither at OpenF1 nor at Jolpi` });
     }
 
-    const { saved, removed } = await saveRoster(season, roster.drivers);
+    const { saved, removed } = await saveRoster(season, roster.drivers, { carNumbers });
     const removedNote = removed > 0 ? ` ${removed} driver(s) who are no longer on the list were removed.` : '';
     const message = roster.source === 'carried_over'
       ? `OpenF1 has no ${season} entry list yet (it appears once the first session of the season has run). ` +

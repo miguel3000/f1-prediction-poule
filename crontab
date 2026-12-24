@@ -17,19 +17,19 @@
 # OpenF1's position feed once that shows it, about 50 minutes before the start.
 */5 * * * * /app/sync-starting-grid.sh
 
-# MISSED-PREDICTION REMINDER: Check every 5 minutes on race days (Sat sprint + Sun main, 01:00-20:00 UTC)
+# MISSED-PREDICTION REMINDER: Check every 5 minutes on race days (Sat sprint + Sun main, 00:00-20:00 UTC)
 # Fires ~1 hour before lights out for anyone who still hasn't predicted.
-# Window starts an hour earlier than the other race-day jobs to catch early sprints (e.g. China ~03:00 UTC).
-*/5 1-20 * * 0,6 /app/send-missed-prediction-reminders.sh
+# Starts at midnight: Australia's 2027 sprint starts at 01:00 UTC, so its reminder is due at 00:00.
+*/5 0-20 * * 0,6 /app/send-missed-prediction-reminders.sh
 
 # AI PLAYER: every minute on race weekends. Warns the owner when Gaston has not reported ready an hour
 # before a start, or has no pick 8 minutes before it.
 * * * * 6,0 /app/check-ai-player.sh
 
-# COPY MISSING PREDICTIONS: Check every 2 minutes on race days (Sat sprint + Sun main, 02:00-20:00 UTC)
-# Wide window covers early sprints (e.g. China ~03:00 UTC) through late-timezone races.
+# COPY MISSING PREDICTIONS: Check every 2 minutes on race days (Sat sprint + Sun main, 00:00-20:00 UTC)
+# Covers Australia's 01:00 UTC sprint (2027) through late-timezone races.
 # Copies last prediction for users who forgot to submit
-*/2 2-20 * * 0,6 /app/copy-missing-predictions.sh
+*/2 0-20 * * 0,6 /app/copy-missing-predictions.sh
 
 # PROVISIONAL RESULTS: Check every 5 minutes on race days (Sat sprint + Sun main, 02:00-22:00 UTC)
 # Wide window covers early sprints (e.g. China ~03:00 UTC) through late-timezone races.

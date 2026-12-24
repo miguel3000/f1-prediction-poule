@@ -253,3 +253,71 @@ test('other_seasons_are_left_alone', async () => {
   await saveRoster(2027, FULL.slice(0, 18));
   assert.equal((await numbersOf(2026)).length, 20);
 });
+
+// ---- a new car number is the same driver ------------------------------------------------------
+
+// Eighteen others, numbered out of the way, so the list counts as a complete grid
+const OTHERS = Array.from({ length: 18 }, (_, i) => entry(i + 21, `Filler Number${i + 1}`));
+
+const rowsNamed = async (surname: string) =>
+  (await query(`SELECT id, driver_number FROM drivers WHERE season = 2027 AND name ILIKE $1 ORDER BY id`, [`%${surname}`])).rows;
+
+const pickEverywhere = async (driverId: number) => {
+  const raceId = (
+    await query(`INSERT INTO races (season, round, race_name, circuit_name, country, race_date, race_type, status)
+                 VALUES (2027, 1, 'R', 'C', 'T', NOW() + interval '30 days', 'main', 'upcoming') RETURNING id`)
+  ).rows[0].id;
+  const user = await createTestUser();
+  await query(`INSERT INTO predictions (user_id, race_id, position_1) VALUES ($1, $2, $3)`, [user.id, raceId, driverId]);
+};
+
+test('a_driver_who_takes_a_new_car_number_keeps_the_row_the_picks_point_at', async () => {
+  await saveRoster(2027, [entry(1, 'Lando NORRIS'), ...OTHERS]);
+  const [before] = await rowsNamed('NORRIS');
+  await pickEverywhere(before.id);
+  await saveRoster(2027, [entry(4, 'Lando NORRIS'), ...OTHERS]);
+  assert.deepEqual(await rowsNamed('NORRIS'), [{ id: before.id, driver_number: 4 }]);
+});
+
+test('two_drivers_who_swap_numbers_each_keep_their_row', async () => {
+  await saveRoster(2027, [entry(1, 'Lando NORRIS'), entry(4, 'Kimi ANTONELLI'), ...OTHERS]);
+  const [norris] = await rowsNamed('NORRIS');
+  const [antonelli] = await rowsNamed('ANTONELLI');
+  await saveRoster(2027, [entry(4, 'Lando NORRIS'), entry(1, 'Kimi ANTONELLI'), ...OTHERS]);
+  assert.deepEqual(await rowsNamed('NORRIS'), [{ id: norris.id, driver_number: 4 }]);
+  assert.deepEqual(await rowsNamed('ANTONELLI'), [{ id: antonelli.id, driver_number: 1 }]);
+});
+
+test('the_same_name_written_with_accents_or_other_capitals_is_the_same_driver', async () => {
+  await saveRoster(2027, [entry(51, 'Rafael CAMARA'), ...OTHERS]);
+  const [before] = await rowsNamed('CAMARA');
+  await saveRoster(2027, [entry(50, 'Rafael Câmara'), ...OTHERS]);
+  const rows = (await query(`SELECT id, driver_number FROM drivers WHERE season = 2027 AND name ILIKE 'rafael%'`)).rows;
+  assert.deepEqual(rows, [{ id: before.id, driver_number: 50 }]);
+});
+
+test('a_driver_who_has_raced_under_a_number_keeps_that_row_for_its_results', async () => {
+  await saveRoster(2027, [entry(39, 'Oliver BEARMAN'), ...OTHERS]);
+  const [raced] = await rowsNamed('BEARMAN');
+  const raceId = (
+    await query(`INSERT INTO races (season, round, race_name, circuit_name, country, race_date, race_type, status)
+                 VALUES (2027, 2, 'R', 'C', 'T', NOW() - interval '1 day', 'main', 'completed') RETURNING id`)
+  ).rows[0].id;
+  await query(`INSERT INTO race_results (race_id, driver_id, position, points) VALUES ($1, $2, 7, 6)`, [raceId, raced.id]);
+  await saveRoster(2027, [entry(50, 'Oliver BEARMAN'), ...OTHERS]);
+  assert.deepEqual((await rowsNamed('BEARMAN')).map((r: any) => r.driver_number), [39, 50]);
+});
+
+test('a_name_that_is_already_stored_twice_never_stops_a_sync', async () => {
+  await query(`INSERT INTO drivers (driver_number, name, team, season) VALUES (1, 'Lando NORRIS', 'A', 2027), (99, 'Lando Norris', 'A', 2027)`);
+  await saveRoster(2027, [entry(4, 'Lando NORRIS'), ...OTHERS]);
+  assert.ok((await rowsNamed('NORRIS')).some((r: any) => r.driver_number === 4));
+});
+
+test('a_list_that_is_not_the_seasons_own_never_changes_a_number_we_already_have', async () => {
+  await saveRoster(2027, [entry(4, 'Lando NORRIS'), ...OTHERS]);
+  const [before] = await rowsNamed('NORRIS');
+  const saved = await saveRoster(2027, [entry(1, 'Lando NORRIS'), ...OTHERS], { carNumbers: false });
+  assert.equal(saved.removed, 0);
+  assert.deepEqual(await rowsNamed('NORRIS'), [{ id: before.id, driver_number: 4 }]);
+});

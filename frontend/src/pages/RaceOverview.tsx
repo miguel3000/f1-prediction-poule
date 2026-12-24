@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getRaces, getRaceResults, getRaceWeekends, WeekendSession } from '../services/api';
+import { getRaces, getRaceResults, getRaceWeekends, getSeasonOpener, SeasonOpener, WeekendSession } from '../services/api';
 import WeekendBars from '../components/WeekendBars';
 import WeekendSummary from '../components/WeekendSummary';
 import { formatNLDay, formatNLTime, formatNLDayTime } from '../utils/dateTime';
@@ -130,6 +130,25 @@ const RaceOverview = () => {
     ? races.some((r) => r.round === nextRace.round && r.race_type === 'sprint' && r.status === 'upcoming')
     : false;
 
+  // The first weekend of a season is closed until 3 days before its race: say when it opens instead of
+  // offering a prediction. The server only has an opener while it is closed (undefined: not answered yet).
+  const [opener, setOpener] = useState<SeasonOpener | null | undefined>(undefined);
+  const openingRound = nextRace?.round === 1;
+  useEffect(() => {
+    if (!openingRound) return;
+    getSeasonOpener()
+      .then((res) => setOpener(res.data))
+      .catch(() => setOpener(null));
+  }, [openingRound]);
+  const notYetOpen = (race: Race) => race.round === 1 && opener?.season === race.season;
+  const waiting = openingRound && opener === undefined;
+  const opensText = opener
+    ? t('home.predictionsOpen', {
+        day: formatNLDay(opener.predictions_open, locale),
+        time: formatNLTime(opener.predictions_open, locale),
+      })
+    : '';
+
   if (loading) {
     return (
       <div className="text-center py-16">
@@ -177,19 +196,23 @@ const RaceOverview = () => {
               </div>
             </div>
           )}
-          <div className="flex flex-col sm:flex-row gap-3 mt-5">
-            {nextSprintOpen && (
-              <button onClick={() => navigate('/?type=sprint')} className="btn-f1-primary flex-1">
-                {t('races.makeSprintPrediction')}
+          {notYetOpen(nextRace) ? (
+            <p className="text-center text-white font-bold mt-5">{opensText}</p>
+          ) : !waiting && (
+            <div className="flex flex-col sm:flex-row gap-3 mt-5">
+              {nextSprintOpen && (
+                <button onClick={() => navigate('/?type=sprint')} className="btn-f1-primary flex-1">
+                  {t('races.makeSprintPrediction')}
+                </button>
+              )}
+              <button
+                onClick={() => navigate('/?type=main')}
+                className={`${nextSprintOpen ? 'btn-f1-secondary' : 'btn-f1-primary'} flex-1`}
+              >
+                {t('races.makePrediction')}
               </button>
-            )}
-            <button
-              onClick={() => navigate('/?type=main')}
-              className={`${nextSprintOpen ? 'btn-f1-secondary' : 'btn-f1-primary'} flex-1`}
-            >
-              {t('races.makePrediction')}
-            </button>
-          </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -344,12 +367,16 @@ const RaceOverview = () => {
             {selectedRace.status === 'upcoming' && (
               <div className="mt-6 text-center">
                 <p className="text-white mb-4">
-                  {isSprint(selectedRace) ? t('races.sprintNotStarted') : t('races.raceNotStarted')}
+                  {notYetOpen(selectedRace)
+                    ? opensText
+                    : isSprint(selectedRace) ? t('races.sprintNotStarted') : t('races.raceNotStarted')}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <button onClick={() => navigate(`/?type=${selectedRace.race_type}`)} className="btn-f1-primary">
-                    {isSprint(selectedRace) ? t('races.makeSprintPrediction') : t('races.makePrediction')}
-                  </button>
+                  {!notYetOpen(selectedRace) && !(waiting && selectedRace.round === 1) && (
+                    <button onClick={() => navigate(`/?type=${selectedRace.race_type}`)} className="btn-f1-primary">
+                      {isSprint(selectedRace) ? t('races.makeSprintPrediction') : t('races.makePrediction')}
+                    </button>
+                  )}
                   <button onClick={() => navigate(`/stats?round=${selectedRace.round}`)} className="btn-f1-secondary">
                     {t('races.practiceLink')}
                   </button>

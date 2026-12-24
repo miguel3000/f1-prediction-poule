@@ -35,7 +35,29 @@ export interface OpenF1Session {
   date_end: string;
   meeting_key: number;
   is_cancelled?: boolean;
+  circuit_short_name?: string;
+  gmt_offset?: string; // "10:00:00", "-05:00:00"
 }
+
+// OpenF1 has the whole 2027 Melbourne weekend on winter time (+10), but the clocks go back on Sunday
+// 4 April at 03:00: Friday and Saturday are still on +11, so those sessions are an hour late there. A
+// late start time is a late lock. F1's published times and the Australian press have the sprint at
+// 12:00 AEDT (01:00 UTC). This stops doing anything by itself once OpenF1 sends +11.
+const HOUR_MS = 3_600_000;
+const MELBOURNE_2027 = { from: Date.parse('2027-04-01T00:00:00Z'), clocksBack: Date.parse('2027-04-03T16:00:00Z') };
+
+export const correctSessionTimes = (sessions: OpenF1Session[]): OpenF1Session[] =>
+  sessions.map((s) => {
+    if (s.circuit_short_name !== 'Melbourne' || s.gmt_offset !== '10:00:00') return s;
+    const start = Date.parse(s.date_start) - HOUR_MS;
+    if (start < MELBOURNE_2027.from || start >= MELBOURNE_2027.clocksBack) return s;
+    return {
+      ...s,
+      date_start: new Date(start).toISOString(),
+      date_end: new Date(Date.parse(s.date_end) - HOUR_MS).toISOString(),
+      gmt_offset: '11:00:00',
+    };
+  });
 
 export interface OpenF1Driver {
   driver_number: number;
@@ -71,7 +93,7 @@ export const getSessions = async (meetingKey: number): Promise<OpenF1Session[]> 
     const response = await axios.get(`${OPENF1_API_URL}/sessions`, {
       params: { meeting_key: meetingKey }
     });
-    return response.data;
+    return correctSessionTimes(response.data);
   } catch (error) {
     logUnlessNoData('sessions', error);
     throw error;
@@ -85,7 +107,7 @@ export const getYearSessions = async (year: number): Promise<OpenF1Session[]> =>
     const response = await axios.get(`${OPENF1_API_URL}/sessions`, {
       params: { year }
     });
-    return response.data;
+    return correctSessionTimes(response.data);
   } catch (error) {
     logUnlessNoData('sessions of the year', error);
     throw error;

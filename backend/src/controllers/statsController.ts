@@ -207,11 +207,12 @@ export const getSeasonStats = async (req: Request, res: Response) => {
       [season]
     );
 
-    // Get total predictions made
+    // Get total predictions made this season
     const predictionsResult = await query(
       `SELECT
-         (SELECT COUNT(*) FROM predictions) as main_predictions,
-         (SELECT COUNT(*) FROM sprint_predictions) as sprint_predictions`
+         (SELECT COUNT(*) FROM predictions p JOIN races r ON r.id = p.race_id WHERE r.season = $1) as main_predictions,
+         (SELECT COUNT(*) FROM sprint_predictions p JOIN races r ON r.id = p.race_id WHERE r.season = $1) as sprint_predictions`,
+      [season]
     );
 
     res.json({

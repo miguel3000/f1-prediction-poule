@@ -192,6 +192,17 @@ test('after_both_syncs_the_prediction_screen_offers_every_carried_over_driver_fo
   assert.equal(((await (await fetch(`${base}/races/${sprint}/qualifying`)).json()) as any).drivers.length, 20);
 });
 
+test('a_carried_over_roster_does_not_put_back_last_seasons_car_number', async () => {
+  await query(
+    `INSERT INTO drivers (driver_number, name, team, season) VALUES (99, 'Driver Number1', 'Team A', $1)`,
+    [NEXT]
+  );
+  const res = await post(`/sync-drivers?season=${NEXT}`);
+  assert.equal(res.status, 200);
+  const rows = (await query(`SELECT driver_number FROM drivers WHERE season = $1 AND name = 'Driver Number1'`, [NEXT])).rows;
+  assert.deepEqual(rows.map((r: any) => r.driver_number), [99]);
+});
+
 test('no_drivers_anywhere_is_a_clear_404', async () => {
   openF1.drivers = {};
   const res = await post(`/sync-drivers?season=${NEXT}`);
