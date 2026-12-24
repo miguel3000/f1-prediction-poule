@@ -1,7 +1,7 @@
 import { query } from '../config/database';
 import { sendMissedPredictionReminder } from '../services/emailService';
 import { findSourcePrediction } from '../services/autoFillService';
-import { usersMissingPrediction } from '../services/reminderService';
+import { usersMissingPrediction, usersMissingChampion } from '../services/reminderService';
 import { getExcludedDriverIds, usesExcludedDriver } from '../services/driverExclusionService';
 import { maskedError } from '../utils/maskAddresses';
 
@@ -44,13 +44,16 @@ async function sendMissedPredictionReminders() {
       console.log(`[CRON] ${usersWithoutPrediction.length} user(s) still need to predict for ${race.race_name}`);
 
       const notRacing = await getExcludedDriverIds(race.season, race.round);
+      const needChampion = await usersMissingChampion(race.season);
 
       for (const user of usersWithoutPrediction) {
         try {
           // The same question the copy job asks at the lock
           const source = await findSourcePrediction(user.id, isSprint, race);
           const willCopy = !!source && !usesExcludedDriver(source, isSprint ? 8 : 10, notRacing, !isSprint);
-          await sendMissedPredictionReminder(user.email, user.nickname, race.race_name, isSprint, willCopy, user.language);
+          await sendMissedPredictionReminder(
+            user.email, user.nickname, race.race_name, isSprint, willCopy, user.language, needChampion.has(user.id)
+          );
         } catch (emailError) {
           console.error(`[CRON] Error sending missed-prediction reminder to ${user.nickname}:`, maskedError(emailError));
         }

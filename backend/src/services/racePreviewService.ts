@@ -7,6 +7,7 @@ import { predictionLockMinutes } from '../utils/predictionLock';
 import { unsubscribeUrlFor } from '../utils/unsubscribeLink';
 import { maskedError } from '../utils/maskAddresses';
 import { predictionsAreOpen } from './predictionWindow';
+import { isPickingOpen } from './championWindow';
 
 // The Thursday race weekend preview (decisions.md, "Race weekend preview"): one mail per race weekend
 // to every player who has not unsubscribed from announcements, with the schedule in Dutch time, which
@@ -48,6 +49,7 @@ export interface PreviewWeekend {
   raceName: string;
   raceStart: Date;
   calendar: JolpiRace; // the official calendar entry: sessions and circuit
+  championOpen: boolean; // the opening weekend, while the champions can be picked
 }
 
 // The weekend a preview is due for: the next main race that has not started and starts within
@@ -83,6 +85,7 @@ export const findPreviewWeekend = async (deps: PreviewDeps = {}): Promise<Previe
     raceName: entry.raceName,
     raceStart: new Date(row.race_date),
     calendar: entry,
+    championOpen: row.round === 1 && (await isPickingOpen(row.season, now)),
   };
 };
 
@@ -93,6 +96,7 @@ export interface PreviewRecipient {
   language: string | null;
   raceSaved: boolean;
   sprintSaved: boolean;
+  championSaved: boolean;
 }
 
 // Players who have not unsubscribed and have not had this preview yet, with what they still have to
@@ -104,7 +108,9 @@ export const listRecipients = async (
   const result = await query(
     `SELECT u.id, u.email, u.nickname, u.language,
             EXISTS (SELECT 1 FROM predictions p WHERE p.user_id = u.id AND p.race_id = $1) AS race_saved,
-            EXISTS (SELECT 1 FROM sprint_predictions sp WHERE sp.user_id = u.id AND sp.race_id = $2) AS sprint_saved
+            EXISTS (SELECT 1 FROM sprint_predictions sp WHERE sp.user_id = u.id AND sp.race_id = $2) AS sprint_saved,
+            EXISTS (SELECT 1 FROM season_picks c JOIN races r ON r.season = c.season
+                    WHERE c.user_id = u.id AND r.id = $1) AS champion_saved
      FROM users u
      WHERE ($3::int IS NOT NULL OR u.email_opt_out = FALSE)
        AND ($3::int IS NULL OR u.id = $3::int)
@@ -122,6 +128,7 @@ export const listRecipients = async (
       language: r.language,
       raceSaved: r.race_saved,
       sprintSaved: r.sprint_saved,
+      championSaved: r.champion_saved,
     }));
 };
 
@@ -136,6 +143,7 @@ export const previewDataFor = (weekend: PreviewWeekend, who: PreviewRecipient): 
     country: c.Circuit.Location.country,
     sessions: weekendSessions(c).map((s) => ({ key: s.key, startsAt: new Date(s.startsAt) })),
     predictions: [
+      ...(weekend.championOpen ? [{ kind: 'champion' as const, saved: who.championSaved }] : []),
       ...(weekend.sprintRaceId ? [{ kind: 'sprint' as const, saved: who.sprintSaved }] : []),
       { kind: 'race' as const, saved: who.raceSaved },
     ],

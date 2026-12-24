@@ -548,7 +548,8 @@ export const sendMissedPredictionReminder = async (
   raceName: string,
   isSprint: boolean,
   willCopy: boolean,
-  language?: string | null
+  language?: string | null,
+  needsChampion = false // the champion pick is open and missing: it comes before any race prediction
 ) => {
   const lang = normalizeLang(language);
   const mailOptions = {
@@ -563,6 +564,7 @@ export const sendMissedPredictionReminder = async (
       <p>
         ${et(lang, isSprint ? 'missed.bodySprint' : 'missed.bodyRace', { race: bold(raceName) })}
       </p>
+      ${needsChampion ? `<p><strong>${et(lang, 'missed.champion')}</strong></p>` : ''}
       <p>
         ${et(lang, willCopy ? 'missed.fallback' : 'missed.nothingToCopy')}
       </p>
@@ -952,8 +954,9 @@ export interface RacePreviewData {
   locality: string;
   country: string;
   sessions: Array<{ key: SessionKey; startsAt: Date }>;
-  // What this player can still predict this weekend: the sprint (only on sprint weekends) and the race
-  predictions: Array<{ kind: 'sprint' | 'race'; saved: boolean }>;
+  // What this player can still predict this weekend: the champions (opening weekend), the sprint (only on
+  // sprint weekends) and the race
+  predictions: Array<{ kind: 'champion' | 'sprint' | 'race'; saved: boolean }>;
   lockMinutes: number;
 }
 

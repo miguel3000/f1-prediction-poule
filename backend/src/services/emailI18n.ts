@@ -61,6 +61,7 @@ const en = {
     "If you don't submit in time, your last prediction will be copied in automatically — so get your own picks in while you still can!",
   'missed.nothingToCopy':
     'There is no earlier prediction we can copy in for this race, so without your own picks you score nothing. Get them in while you still can!',
+  'missed.champion': 'Pick your champions first: without them you cannot save this prediction.',
 
   'predReset.subject': 'Please predict again - {race}',
   'predReset.banner': 'Prediction Reset',
@@ -112,6 +113,8 @@ const en = {
   'racePreview.raceTodo': 'Race prediction: not saved yet',
   'racePreview.sprintSaved': 'Sprint prediction: saved',
   'racePreview.sprintTodo': 'Sprint prediction: not saved yet',
+  'racePreview.championSaved': 'Champions picked',
+  'racePreview.championTodo': 'Champions not picked yet',
   'racePreview.circuit': 'Circuit',
   'racePreview.lapFacts': '<strong>{km}</strong> ({mi}) per lap',
   'racePreview.raceFacts': '{laps} laps, {km} ({mi})',
@@ -233,6 +236,7 @@ const nl: Record<EmailKey, string> = {
     'Als je niet op tijd voorspelt, wordt je laatste voorspelling automatisch overgenomen — dus zet nu je eigen keuzes in!',
   'missed.nothingToCopy':
     'Er is geen eerdere voorspelling die we voor deze race kunnen overnemen, dus zonder je eigen keuzes scoor je niets. Zet ze nu nog in!',
+  'missed.champion': 'Kies eerst je kampioenen: zonder die keuze kun je deze voorspelling niet opslaan.',
 
   'predReset.subject': 'Voorspel opnieuw - {race}',
   'predReset.banner': 'Voorspelling gereset',
@@ -284,6 +288,8 @@ const nl: Record<EmailKey, string> = {
   'racePreview.raceTodo': 'Racevoorspelling: nog niet opgeslagen',
   'racePreview.sprintSaved': 'Sprintvoorspelling: opgeslagen',
   'racePreview.sprintTodo': 'Sprintvoorspelling: nog niet opgeslagen',
+  'racePreview.championSaved': 'Kampioenen gekozen',
+  'racePreview.championTodo': 'Kampioenen nog niet gekozen',
   'racePreview.circuit': 'Circuit',
   'racePreview.lapFacts': '<strong>{km}</strong> ({mi}) per ronde',
   'racePreview.raceFacts': '{laps} ronden, {km} ({mi})',
